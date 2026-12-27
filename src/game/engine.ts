@@ -202,7 +202,10 @@ export class MutantrisModEngine {
       }
 
       case 'SOFT_DROP': {
-        this.state.softDrop = command.active;
+        if (this.state.softDrop !== command.active) {
+          this.state.softDrop = command.active;
+          this.state.timers.gravityAccMs = 0;
+        }
         break;
       }
 

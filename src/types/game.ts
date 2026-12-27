@@ -76,6 +76,7 @@ export interface GameRulesConfig {
   rows: number;
   baseGravityMs: number;
   minGravityMs: number;
+  softDropGravityMs: number;
   lockDelayMs: number;
   maxLockResets: number;
   rouletteDurationMs: number;

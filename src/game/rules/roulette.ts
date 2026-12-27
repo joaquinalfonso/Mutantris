@@ -272,5 +272,7 @@ export function getEffectiveGravityMs(
     base = Math.max(45, Math.floor(base * 0.5));
   }
 
-  return softDrop ? Math.min(45, Math.floor(base * 0.12)) : base;
+  return softDrop
+    ? Math.max(rules.softDropGravityMs, Math.floor(base * 0.12))
+    : base;
 }

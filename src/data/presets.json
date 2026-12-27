@@ -4,6 +4,7 @@
     "rows": 20,
     "baseGravityMs": 800,
     "minGravityMs": 90,
+    "softDropGravityMs": 100,
     "lockDelayMs": 500,
     "maxLockResets": 12,
     "rouletteDurationMs": 5000,
