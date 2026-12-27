@@ -1,4 +1,5 @@
 import {
+  Coord,
   GameCommand,
   GameEvent,
   GameRulesConfig,
@@ -27,12 +28,14 @@ import {
 } from './rules/roulette';
 
 const ALL_PIECES: TetrominoId[] = ['I', 'O', 'T', 'S', 'Z', 'J', 'L'];
+const MULTIPLIER_DURATION_MS = 20000;
 
 export class TetrisModEngine {
   public readonly rules: GameRulesConfig = presets.rules as GameRulesConfig;
   public state: GameState;
   private bag: TetrominoId[] = [];
   private listeners: Array<(event: GameEvent) => void> = [];
+  private clearedLinesInPiece = false;
 
   constructor() {
     this.state = this.createInitialState();
@@ -64,13 +67,14 @@ export class TetrisModEngine {
       status: 'playing',
       board: createBoard(this.rules.cols, this.rules.rows),
       activePiece: null,
-      holdPiece: null,
-      canHold: true,
       nextQueue,
       score: 0,
       lines: 0,
       level: 1,
-      combo: -1,
+      combo: 0,
+      modifierStreak: 0,
+      multiplierTimerMs: 0,
+      scoreHistory: [],
       roulette: createInitialRouletteState(this.rules.rouletteDurationMs),
       softDrop: false,
       timers: {
@@ -93,11 +97,14 @@ export class TetrisModEngine {
   }
 
   private consumePendingRouletteMechanic(): RouletteMechanicId | null {
-    const mech = this.state.roulette.pendingMechanic;
-    if (mech) {
-      this.state.roulette.pendingMechanic = null;
+    return this.state.roulette.pendingMechanics.shift() ?? null;
+  }
+
+  public getScoreMultiplier(): number {
+    if (this.state.multiplierTimerMs > 0 && this.state.modifierStreak >= 2) {
+      return this.state.modifierStreak;
     }
-    return mech;
+    return 1;
   }
 
   private spawnNextPiece(): void {
@@ -110,6 +117,7 @@ export class TetrisModEngine {
     this.state.timers.gravityAccMs = 0;
     this.state.timers.lockAccMs = 0;
     this.state.timers.lockResets = 0;
+    this.clearedLinesInPiece = false;
 
     if (!isValidPosition(this.state.board, piece, 0, 0)) {
       this.state.activePiece = piece;
@@ -199,49 +207,37 @@ export class TetrisModEngine {
       }
 
       case 'HARD_DROP': {
+        const targetPiece = piece;
+        const dropColor = targetPiece.color;
+        const droppedCells: Coord[] = [];
         let totalDrop = 0;
         while (
           this.state.status === 'playing' &&
-          this.state.activePiece &&
-          this.state.activePiece.instances.length > 0
+          this.state.activePiece === targetPiece &&
+          targetPiece.instances.length > 0
         ) {
-          const active = this.state.activePiece;
-          const drops = active.instances.map((inst) => ({
+          const drops = targetPiece.instances.map((inst) => ({
             inst,
-            drop: getInstanceGhostOffsetY(this.state.board, active, inst),
+            drop: getInstanceGhostOffsetY(this.state.board, targetPiece, inst),
           }));
           const minDrop = Math.min(...drops.map((d) => d.drop));
           if (minDrop > 0) {
-            active.position.y += minDrop;
+            targetPiece.position.y += minDrop;
             totalDrop += minDrop;
           }
           const landed = drops
             .filter((d) => d.drop === minDrop)
             .map((d) => d.inst);
-          this.lockInstances(landed);
+          droppedCells.push(...this.lockInstances(landed));
         }
-        this.state.score += totalDrop * 2;
-        break;
-      }
-
-      case 'HOLD': {
-        if (!this.state.canHold) return;
-        const currentId = piece.id;
-        this.state.canHold = false;
-        if (this.state.holdPiece === null) {
-          this.state.holdPiece = currentId;
-          this.spawnNextPiece();
-        } else {
-          const swapId = this.state.holdPiece;
-          this.state.holdPiece = currentId;
-          const swapped = createPieceWithMechanic(swapId, null, this.rules);
-          if (!isValidPosition(this.state.board, swapped)) {
-            this.state.status = 'gameover';
-            this.emit({ type: 'GAME_OVER', finalScore: this.state.score });
-          } else {
-            this.state.activePiece = swapped;
-          }
+        if (droppedCells.length > 0) {
+          this.emit({
+            type: 'HARD_DROPPED',
+            cells: droppedCells,
+            color: dropColor,
+          });
         }
+        this.state.score += totalDrop * 2 * this.getScoreMultiplier();
         break;
       }
     }
@@ -254,9 +250,9 @@ export class TetrisModEngine {
     }
   }
 
-  private lockInstances(instancesToLock: PieceInstance[]): void {
+  private lockInstances(instancesToLock: PieceInstance[]): Coord[] {
     const piece = this.state.activePiece;
-    if (!piece || instancesToLock.length === 0) return;
+    if (!piece || instancesToLock.length === 0) return [];
 
     const { overflow, lockedCells } = lockInstancesIntoBoard(
       this.state.board,
@@ -268,7 +264,7 @@ export class TetrisModEngine {
     if (overflow) {
       this.state.status = 'gameover';
       this.emit({ type: 'GAME_OVER', finalScore: this.state.score });
-      return;
+      return lockedCells;
     }
 
     const { clearedRows, events } = resolveBoardClears(this.state.board);
@@ -277,14 +273,36 @@ export class TetrisModEngine {
     }
 
     if (clearedRows.length > 0) {
+      this.clearedLinesInPiece = true;
+      const inStreak = this.state.multiplierTimerMs > 0;
+      if (inStreak) {
+        this.state.modifierStreak += 1;
+        if (clearedRows.length >= 3) {
+          this.state.multiplierTimerMs = MULTIPLIER_DURATION_MS;
+        }
+      } else if (clearedRows.length >= 3) {
+        this.state.modifierStreak = 2;
+        this.state.multiplierTimerMs = MULTIPLIER_DURATION_MS;
+      }
+
       this.state.combo++;
+      const mult = this.getScoreMultiplier();
       const basePoints = [0, 100, 300, 500, 800][clearedRows.length] ?? 1000;
-      const comboBonus = Math.max(0, this.state.combo) * 50;
-      const scoreDelta = (basePoints + comboBonus) * this.state.level;
+      const comboBonus = Math.max(0, this.state.combo - 1) * 50;
+      const scoreDelta =
+        (basePoints + comboBonus) * this.state.level * mult;
 
       this.state.score += scoreDelta;
       this.state.lines += clearedRows.length;
       this.state.level = Math.floor(this.state.lines / 10) + 1;
+      this.state.scoreHistory.unshift({
+        lines: clearedRows.length,
+        scoreDelta,
+        multiplier: mult,
+      });
+      if (this.state.scoreHistory.length > 20) {
+        this.state.scoreHistory.pop();
+      }
 
       this.emit({
         type: 'LINES_CLEARED',
@@ -293,14 +311,20 @@ export class TetrisModEngine {
         combo: this.state.combo,
       });
 
-      // Iniciar la ruleta de mecánicas de 3 segundos al completar línea
-      startRoulette(this.state.roulette, this.rules.rouletteDurationMs);
-      this.emit({
-        type: 'ROULETTE_STARTED',
-        durationMs: this.rules.rouletteDurationMs,
-      });
-    } else {
-      this.state.combo = -1;
+      // Iniciar la ruleta de mecánicas de 5 segundos (o encolar si ya está girando)
+      const startedNow = startRoulette(
+        this.state.roulette,
+        this.rules.rouletteDurationMs
+      );
+      if (startedNow) {
+        this.emit({
+          type: 'ROULETTE_STARTED',
+          durationMs: this.rules.rouletteDurationMs,
+        });
+      } else if (this.state.modifierStreak < 2) {
+        this.state.modifierStreak = 2;
+        this.state.multiplierTimerMs = MULTIPLIER_DURATION_MS;
+      }
     }
 
     piece.instances = piece.instances.filter(
@@ -308,11 +332,14 @@ export class TetrisModEngine {
     );
 
     if (piece.instances.length === 0) {
-      this.state.canHold = true;
+      if (!this.clearedLinesInPiece) {
+        this.state.combo = 0;
+      }
       this.spawnNextPiece();
     } else {
       this.state.timers.lockAccMs = 0;
     }
+    return lockedCells;
   }
 
   private lockCurrentPiece(): void {
@@ -392,10 +419,33 @@ export class TetrisModEngine {
 
     const cappedDt = Math.min(dtMs, 100);
 
+    // 0. Actualizar temporizador del multiplicador de puntos (20s, no se detiene con la ruleta)
+    if (this.state.multiplierTimerMs > 0) {
+      this.state.multiplierTimerMs = Math.max(
+        0,
+        this.state.multiplierTimerMs - cappedDt
+      );
+      if (this.state.multiplierTimerMs === 0) {
+        this.state.modifierStreak = 0;
+      }
+    }
+
     // 1. Actualizar ruleta de mecánicas si está girando
     const resolvedMech = updateRoulette(this.state.roulette, cappedDt);
     if (resolvedMech) {
       this.emit({ type: 'ROULETTE_FINISHED', mechanic: resolvedMech });
+      if (this.state.roulette.pendingMechanics.length > 1) {
+        if (this.state.modifierStreak < 2) {
+          this.state.modifierStreak = 2;
+        }
+        this.state.multiplierTimerMs = MULTIPLIER_DURATION_MS;
+      }
+      if (this.state.roulette.spinning) {
+        this.emit({
+          type: 'ROULETTE_STARTED',
+          durationMs: this.state.roulette.durationMs,
+        });
+      }
     }
 
     // 2. Mutación por tiempo (cada 1 segundo)
@@ -434,7 +484,7 @@ export class TetrisModEngine {
       this.state.timers.gravityAccMs -= gravityMs;
       if (this.stepGravityDown()) {
         if (this.state.softDrop) {
-          this.state.score += 1;
+          this.state.score += 1 * this.getScoreMultiplier();
         }
       } else {
         break;

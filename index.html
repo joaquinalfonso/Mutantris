@@ -4,21 +4,40 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TETRIS // RULETA DE MECÁNICAS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
     <main class="layout">
       <section class="side-panel">
-        <div class="card">
-          <h2>HOLD <span class="key">C</span></h2>
-          <canvas id="hold-canvas" width="120" height="120"></canvas>
-        </div>
-
         <div class="card stats">
           <div class="stat"><span>PUNTOS</span><strong id="score">0</strong></div>
           <div class="stat"><span>LÍNEAS</span><strong id="lines">0</strong></div>
           <div class="stat"><span>NIVEL</span><strong id="level">1</strong></div>
           <div class="stat"><span>COMBO</span><strong id="combo">0</strong></div>
+        </div>
+
+        <div id="multiplier-card" class="card multiplier-card">
+          <div class="multiplier-row">
+            <span>MULTIPLICADOR</span>
+            <strong id="multiplier-value" class="multiplier-value">×1</strong>
+          </div>
+          <div class="meter-bg small-meter">
+            <div id="multiplier-bar" class="meter-fill multiplier-fill"></div>
+          </div>
+          <span id="multiplier-sub" class="muted">Encadena piezas modificadas</span>
+        </div>
+
+        <div class="card history-card">
+          <h2>HISTORIAL DE LÍNEAS</h2>
+          <ul id="score-history" class="score-history">
+            <li class="muted">Sin líneas completadas</li>
+          </ul>
         </div>
       </section>
 
@@ -33,9 +52,9 @@
 
       <section class="side-panel">
         <div class="card roulette-card">
-          <h2>RULETA DE MECÁNICAS</h2>
+          <h2>RULETA DE MECÁNICAS <span id="roulette-queue" class="key hidden">+0</span></h2>
           <div id="roulette-box" class="roulette-box">
-            <span id="roulette-icon" class="roulette-icon">—</span>
+            <span id="roulette-icon" class="roulette-icon"></span>
           </div>
           <div class="meter-bg small-meter">
             <div id="roulette-bar" class="meter-fill roulette-fill"></div>
@@ -56,7 +75,7 @@
             <li><span class="ico">⏬</span> <strong>Caída ×2:</strong> Doble velocidad</li>
           </ul>
           <p class="controls-help">
-            ←→ Mover · ↑/X/Z Rotar · ↓ Caída · Espacio Drop · C Hold · P Pausa · R Reiniciar
+            ←→ Mover · ↑/X/Z Rotar · ↓ Bajar rápido · Espacio Caída instantánea · P Pausa · R Reiniciar
           </p>
         </div>
       </section>

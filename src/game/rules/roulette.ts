@@ -34,16 +34,24 @@ export function createInitialRouletteState(durationMs: number): RouletteState {
     durationMs,
     displayedIndex: 0,
     spinTickMs: 0,
-    pendingMechanic: null,
+    pendingMechanics: [],
+    queuedSpins: 0,
   };
 }
 
-export function startRoulette(roulette: RouletteState, durationMs: number): void {
+export function startRoulette(
+  roulette: RouletteState,
+  durationMs: number
+): boolean {
+  if (roulette.spinning) {
+    roulette.queuedSpins += 1;
+    return false;
+  }
   roulette.spinning = true;
   roulette.durationMs = durationMs;
   roulette.remainingMs = durationMs;
   roulette.spinTickMs = 0;
-  roulette.pendingMechanic = null;
+  return true;
 }
 
 export function pickRandomMechanic(): RouletteMechanicId {
@@ -75,10 +83,14 @@ export function updateRoulette(
     roulette.spinning = false;
     roulette.remainingMs = 0;
     const chosen = pickRandomMechanic();
-    roulette.pendingMechanic = chosen;
+    roulette.pendingMechanics.push(chosen);
     const chosenIdx = ROULETTE_CATALOG.findIndex((m) => m.id === chosen);
     if (chosenIdx >= 0) {
       roulette.displayedIndex = chosenIdx;
+    }
+    if (roulette.queuedSpins > 0) {
+      roulette.queuedSpins -= 1;
+      startRoulette(roulette, roulette.durationMs);
     }
     return chosen;
   }

@@ -33,11 +33,6 @@ export function bindKeyboardInput(dispatch: (cmd: GameCommand) => void): () => v
       case 'Space':
         if (!e.repeat) dispatch({ type: 'HARD_DROP' });
         break;
-      case 'KeyC':
-      case 'ShiftLeft':
-      case 'ShiftRight':
-        if (!e.repeat) dispatch({ type: 'HOLD' });
-        break;
       case 'KeyP':
         if (!e.repeat) dispatch({ type: 'PAUSE_TOGGLE' });
         break;

@@ -42,8 +42,10 @@ export interface RouletteState {
   displayedIndex: number;
   /** Acumulador para alternar iconos mientras gira */
   spinTickMs: number;
-  /** Mecánica elegida que se aplicará a la siguiente pieza en aparecer */
-  pendingMechanic: RouletteMechanicId | null;
+  /** Mecánicas elegidas en orden para las próximas piezas en cola */
+  pendingMechanics: RouletteMechanicId[];
+  /** Giros pendientes si se completan líneas mientras la ruleta ya gira */
+  queuedSpins: number;
 }
 
 /** Sub-pieza dentro de una pieza activa (1 en normal/mutante, 2 en multipieza) */
@@ -81,17 +83,24 @@ export interface GameRulesConfig {
   mutationOrder: TetrominoId[];
 }
 
+export interface ScoreHistoryEntry {
+  lines: number;
+  scoreDelta: number;
+  multiplier: number;
+}
+
 export interface GameState {
   status: GameStatus;
   board: BoardGrid;
   activePiece: ActivePiece | null;
-  holdPiece: TetrominoId | null;
-  canHold: boolean;
   nextQueue: TetrominoId[];
   score: number;
   lines: number;
   level: number;
   combo: number;
+  modifierStreak: number;
+  multiplierTimerMs: number;
+  scoreHistory: ScoreHistoryEntry[];
   roulette: RouletteState;
   softDrop: boolean;
   timers: {
@@ -106,12 +115,12 @@ export type GameCommand =
   | { type: 'ROTATE'; dir: 1 | -1 }
   | { type: 'SOFT_DROP'; active: boolean }
   | { type: 'HARD_DROP' }
-  | { type: 'HOLD' }
   | { type: 'PAUSE_TOGGLE' }
   | { type: 'RESTART' };
 
 export type GameEvent =
   | { type: 'PIECE_LOCKED'; cells: Coord[] }
+  | { type: 'HARD_DROPPED'; cells: Coord[]; color: string }
   | { type: 'PIECE_MUTATED'; newId: TetrominoId; reason: 'time' | 'move' }
   | { type: 'LINES_CLEARED'; rows: number[]; scoreDelta: number; combo: number }
   | { type: 'ROULETTE_STARTED'; durationMs: number }

@@ -2,7 +2,7 @@
 
 Proyecto base operativo con ficheros de contexto preparados para desarrollo asistido por IA y el sistema de **Ruleta de Mecánicas**:
 
-- **Ruleta de mecánicas**: Se activa al completar al menos una línea y gira durante **3 segundos**, determinando qué mecánica especial aplicará a la siguiente pieza en aparecer.
+- **Ruleta de mecánicas**: Se activa al completar al menos una línea y gira durante **5 segundos**, determinando qué mecánica especial aplicará a la siguiente pieza en aparecer.
 - **4 estados de ruleta**:
   1. **Mutante por tiempo (`⏱`)**: Cambia de forma cada 1 segundo siguiendo el orden preestablecido (`L -> T -> I -> O -> S -> Z -> J`).
   2. **Mutante por movimiento (`⇄`)**: Cambia de forma cada vez que el jugador mueve o rota la pieza.

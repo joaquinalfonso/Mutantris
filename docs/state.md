@@ -2,7 +2,7 @@
 
 ## Implementado
 - [x] Eliminadas todas las referencias y lógica de bombas, multipieza ×3, bloques ancla y habilidad sobrecarga.
-- [x] Ruleta de mecánicas de 3 segundos activada al completar línea.
+- [x] Ruleta de mecánicas de 5 segundos activada al completar línea.
 - [x] Estados de ruleta implementados con icono identificador:
   - `time_mutant` (`⏱`) — cambio cada 1s siguiendo orden preestablecido.
   - `move_mutant` (`⇄`) — cambio en cada movimiento lateral o rotación.
