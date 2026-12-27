@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TETRIS // RULETA DE MECÁNICAS</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main class="layout">
+      <section class="side-panel">
+        <div class="card">
+          <h2>HOLD <span class="key">C</span></h2>
+          <canvas id="hold-canvas" width="120" height="120"></canvas>
+        </div>
+
+        <div class="card stats">
+          <div class="stat"><span>PUNTOS</span><strong id="score">0</strong></div>
+          <div class="stat"><span>LÍNEAS</span><strong id="lines">0</strong></div>
+          <div class="stat"><span>NIVEL</span><strong id="level">1</strong></div>
+          <div class="stat"><span>COMBO</span><strong id="combo">0</strong></div>
+        </div>
+      </section>
+
+      <section class="board-wrap">
+        <canvas id="game-canvas" width="300" height="600"></canvas>
+        <div id="overlay" class="overlay hidden">
+          <h1 id="overlay-title">PAUSA</h1>
+          <p id="overlay-sub">Pulsa P para continuar</p>
+          <button id="restart-btn" type="button">Nueva partida (R)</button>
+        </div>
+      </section>
+
+      <section class="side-panel">
+        <div class="card roulette-card">
+          <h2>RULETA DE MECÁNICAS</h2>
+          <div id="roulette-box" class="roulette-box">
+            <span id="roulette-icon" class="roulette-icon">—</span>
+            <div class="roulette-info">
+              <strong id="roulette-title">Sin girar</strong>
+              <span id="roulette-sub" class="muted">Completa una línea para activar</span>
+            </div>
+          </div>
+          <div class="meter-bg small-meter">
+            <div id="roulette-bar" class="meter-fill roulette-fill"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>SIGUIENTES</h2>
+          <canvas id="next-canvas" width="120" height="270"></canvas>
+        </div>
+
+        <div class="card legend">
+          <h2>ESTADOS RULETA</h2>
+          <ul>
+            <li><span class="ico">⏱</span> <strong>Mutante tiempo:</strong> Cambia cada 1s</li>
+            <li><span class="ico">⇄</span> <strong>Mutante mov.:</strong> Cambia al mover/rotar</li>
+            <li><span class="ico">×2</span> <strong>Multipieza ×2:</strong> 2 piezas sincronizadas</li>
+            <li><span class="ico">⏬</span> <strong>Caída ×2:</strong> Doble velocidad</li>
+          </ul>
+          <p class="controls-help">
+            ←→ Mover · ↑/X/Z Rotar · ↓ Caída · Espacio Drop · C Hold · P Pausa · R Reiniciar
+          </p>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

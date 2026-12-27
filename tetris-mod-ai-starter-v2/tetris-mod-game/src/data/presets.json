@@ -1,0 +1,111 @@
+{
+  "rules": {
+    "cols": 10,
+    "rows": 20,
+    "baseGravityMs": 800,
+    "minGravityMs": 90,
+    "lockDelayMs": 500,
+    "maxLockResets": 12,
+    "rouletteDurationMs": 3000,
+    "timeMutationIntervalMs": 1000,
+    "mutationOrder": ["L", "T", "I", "O", "S", "Z", "J"]
+  },
+  "rouletteMechanics": [
+    {
+      "id": "time_mutant",
+      "name": "Mutante por tiempo",
+      "icon": "⏱",
+      "shortDesc": "Cambia de forma cada 1s"
+    },
+    {
+      "id": "move_mutant",
+      "name": "Mutante por movimiento",
+      "icon": "⇄",
+      "shortDesc": "Cambia al mover o rotar"
+    },
+    {
+      "id": "multi_2",
+      "name": "Multipieza ×2",
+      "icon": "×2",
+      "shortDesc": "2 piezas iguales sincronizadas"
+    },
+    {
+      "id": "fast_fall_2x",
+      "name": "Caída ×2",
+      "icon": "⏬",
+      "shortDesc": "Cae al doble de velocidad"
+    }
+  ],
+  "pieces": {
+    "I": {
+      "id": "I",
+      "color": "#22d3ee",
+      "blocks": [
+        { "x": -1, "y": 0 },
+        { "x": 0, "y": 0 },
+        { "x": 1, "y": 0 },
+        { "x": 2, "y": 0 }
+      ]
+    },
+    "O": {
+      "id": "O",
+      "color": "#facc15",
+      "blocks": [
+        { "x": 0, "y": 0 },
+        { "x": 1, "y": 0 },
+        { "x": 0, "y": 1 },
+        { "x": 1, "y": 1 }
+      ]
+    },
+    "T": {
+      "id": "T",
+      "color": "#c084fc",
+      "blocks": [
+        { "x": -1, "y": 0 },
+        { "x": 0, "y": 0 },
+        { "x": 1, "y": 0 },
+        { "x": 0, "y": -1 }
+      ]
+    },
+    "S": {
+      "id": "S",
+      "color": "#4ade80",
+      "blocks": [
+        { "x": -1, "y": 0 },
+        { "x": 0, "y": 0 },
+        { "x": 0, "y": -1 },
+        { "x": 1, "y": -1 }
+      ]
+    },
+    "Z": {
+      "id": "Z",
+      "color": "#f87171",
+      "blocks": [
+        { "x": -1, "y": -1 },
+        { "x": 0, "y": -1 },
+        { "x": 0, "y": 0 },
+        { "x": 1, "y": 0 }
+      ]
+    },
+    "J": {
+      "id": "J",
+      "color": "#60a5fa",
+      "blocks": [
+        { "x": -1, "y": -1 },
+        { "x": -1, "y": 0 },
+        { "x": 0, "y": 0 },
+        { "x": 1, "y": 0 }
+      ]
+    },
+    "L": {
+      "id": "L",
+      "color": "#fb923c",
+      "blocks": [
+        { "x": 1, "y": -1 },
+        { "x": -1, "y": 0 },
+        { "x": 0, "y": 0 },
+        { "x": 1, "y": 0 }
+      ]
+    }
+  }
+}
