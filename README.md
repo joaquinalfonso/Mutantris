@@ -1,15 +1,17 @@
-# Mutantris — Juego de bloques que desaparecen al formar líneas
+# Mutantris — Mutant Block Game
 
-Proyecto base operativo con ficheros de contexto preparados para desarrollo asistido por IA y el sistema de **Ruleta de Mecánicas**:
+You can try it here https://joaquinalfonso.github.io/Mutantris/
 
-- **Ruleta de mecánicas**: Se activa al completar al menos una línea y gira durante **5 segundos**, determinando qué mecánica especial aplicará a la siguiente pieza en aparecer.
-- **4 estados de ruleta**:
-  1. **Mutante por tiempo (`⏱`)**: Cambia de forma cada 1 segundo siguiendo el orden preestablecido (`L -> T -> I -> O -> S -> Z -> J`).
-  2. **Mutante por movimiento (`⇄`)**: Cambia de forma cada vez que el jugador mueve o rota la pieza.
-  3. **Multipieza ×2 (`×2`)**: Caen 2 piezas iguales a la vez como un conjunto rígido con separación y rotación iniciales aleatorias.
-  4. **Caída ×2 (`VV`)**: La pieza cae al doble de velocidad respecto a una normal.
+Base project with context files prepared for AI-assisted development and the **Mechanics Roulette** system:
 
-## Ejecución rápida
+- **Mechanics Roulette**: Activates when at least one line is completed and spins for **5 seconds**, determining which special mechanic will be applied to the next piece to appear.
+- **4 Roulette states**:
+  1. **Time-Based Mutant (`⏱`)**: Changes shape every 1 second following the preset order (`L -> T -> I -> O -> S -> Z -> J`).
+  2. **Movement-Based Mutant (`⇄`)**: Changes shape every time the player moves or rotates the piece.
+  3. **×2 Multi-Piece (`×2`)**: Two identical pieces fall at the same time as a rigid set with random initial separation and rotation.
+  4. **×2 Fall (`VV`)**: The piece falls at twice the normal speed.
+
+## Quick Play
 
 ```bash
 npm install

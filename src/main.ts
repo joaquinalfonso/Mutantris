@@ -92,7 +92,7 @@ function syncHud(): void {
     multiplierSubEl.textContent = `Racha activa · ${secs}s`;
   } else {
     multiplierBarEl.style.width = '0%';
-    multiplierSubEl.textContent = '3-4 lines o +1 wheel to ×2';
+    multiplierSubEl.textContent = '3-4 lines o +1 roulette to ×2';
   }
 
   syncScoreHistory();
