@@ -1,5 +1,9 @@
 import presets from '../data/presets.json';
-import { getAllAbsoluteBlocks, getGhostOffsetY } from '../game/board';
+import {
+  getAllAbsoluteBlocks,
+  getInstanceAbsoluteBlocks,
+  getInstanceGhostOffsetY,
+} from '../game/board';
 import { getMechanicMeta } from '../game/rules/roulette';
 import {
   GameState,
@@ -60,22 +64,28 @@ export class CanvasRenderer {
       }
     }
 
-    // Ghost + Pieza activa (soporta instancias simples y multipieza x2)
+    // Ghost + Pieza activa (soporta instancias simples y multipieza x2 con caída independiente)
     const piece = state.activePiece;
     if (piece) {
-      const ghostDrop = getGhostOffsetY(state.board, piece);
-      const ghostCells = getAllAbsoluteBlocks(piece, undefined, 0, ghostDrop);
-
-      for (const gc of ghostCells) {
-        if (gc.y >= 0) {
-          ctx.strokeStyle = 'rgba(226, 232, 240, 0.28)';
-          ctx.lineWidth = 1.5;
-          ctx.strokeRect(
-            gc.x * size + 2,
-            gc.y * size + 2,
-            size - 4,
-            size - 4
-          );
+      for (const inst of piece.instances) {
+        const instDrop = getInstanceGhostOffsetY(state.board, piece, inst);
+        const ghostCells = getInstanceAbsoluteBlocks(
+          piece,
+          inst,
+          0,
+          instDrop
+        );
+        for (const gc of ghostCells) {
+          if (gc.y >= 0) {
+            ctx.strokeStyle = 'rgba(226, 232, 240, 0.28)';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(
+              gc.x * size + 2,
+              gc.y * size + 2,
+              size - 4,
+              size - 4
+            );
+          }
         }
       }
 

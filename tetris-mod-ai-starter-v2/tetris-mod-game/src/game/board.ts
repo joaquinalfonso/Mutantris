@@ -21,6 +21,18 @@ export function createBoard(cols: number, rows: number): BoardGrid {
   );
 }
 
+export function getInstanceAbsoluteBlocks(
+  piece: ActivePiece,
+  inst: PieceInstance,
+  offsetX = 0,
+  offsetY = 0
+): Coord[] {
+  return inst.blocks.map((b) => ({
+    x: piece.position.x + inst.offset.x + b.x + offsetX,
+    y: piece.position.y + inst.offset.y + b.y + offsetY,
+  }));
+}
+
 /** Devuelve todos los bloques absolutos de todas las instancias de la pieza activa */
 export function getAllAbsoluteBlocks(
   piece: ActivePiece,
@@ -32,15 +44,32 @@ export function getAllAbsoluteBlocks(
   const instances = overrideInstances ?? piece.instances;
 
   for (const inst of instances) {
-    for (const b of inst.blocks) {
-      result.push({
-        x: piece.position.x + inst.offset.x + b.x + offsetX,
-        y: piece.position.y + inst.offset.y + b.y + offsetY,
-      });
-    }
+    result.push(...getInstanceAbsoluteBlocks(piece, inst, offsetX, offsetY));
   }
 
   return result;
+}
+
+export function isInstanceValidPosition(
+  board: BoardGrid,
+  piece: ActivePiece,
+  inst: PieceInstance,
+  offsetX = 0,
+  offsetY = 0
+): boolean {
+  const rows = board.length;
+  const cols = board[0].length;
+  const cells = getInstanceAbsoluteBlocks(piece, inst, offsetX, offsetY);
+
+  for (const c of cells) {
+    if (c.x < 0 || c.x >= cols || c.y >= rows) {
+      return false;
+    }
+    if (c.y >= 0 && board[c.y][c.x].filled) {
+      return false;
+    }
+  }
+  return true;
 }
 
 export function isValidPosition(
@@ -85,7 +114,13 @@ export function tryRotatePiece(
   dir: 1 | -1
 ): ActivePiece | null {
   if (piece.id === 'O') {
-    return piece;
+    return {
+      ...piece,
+      instances: piece.instances.map((inst) => ({
+        ...inst,
+        rotation: (((inst.rotation + dir) % 4 + 4) % 4) as RotationState,
+      })),
+    };
   }
 
   // Rotar cada instancia alrededor de su propio pivote manteniendo fija la separación (offset)
@@ -123,6 +158,18 @@ export function tryRotatePiece(
   return null;
 }
 
+export function getInstanceGhostOffsetY(
+  board: BoardGrid,
+  piece: ActivePiece,
+  inst: PieceInstance
+): number {
+  let drop = 0;
+  while (isInstanceValidPosition(board, piece, inst, 0, drop + 1)) {
+    drop++;
+  }
+  return drop;
+}
+
 export function getGhostOffsetY(board: BoardGrid, piece: ActivePiece): number {
   let drop = 0;
   while (isValidPosition(board, piece, 0, drop + 1)) {
@@ -131,27 +178,37 @@ export function getGhostOffsetY(board: BoardGrid, piece: ActivePiece): number {
   return drop;
 }
 
+export function lockInstancesIntoBoard(
+  board: BoardGrid,
+  piece: ActivePiece,
+  instances: PieceInstance[]
+): { overflow: boolean; lockedCells: Coord[] } {
+  let overflow = false;
+  const lockedCells: Coord[] = [];
+
+  for (const inst of instances) {
+    const cells = getInstanceAbsoluteBlocks(piece, inst);
+    for (const c of cells) {
+      if (c.y < 0) {
+        overflow = true;
+        continue;
+      }
+      board[c.y][c.x] = {
+        filled: true,
+        color: piece.color,
+      };
+      lockedCells.push({ x: c.x, y: c.y });
+    }
+  }
+
+  return { overflow, lockedCells };
+}
+
 export function lockPieceIntoBoard(
   board: BoardGrid,
   piece: ActivePiece
 ): { overflow: boolean; lockedCells: Coord[] } {
-  let overflow = false;
-  const lockedCells: Coord[] = [];
-  const cells = getAllAbsoluteBlocks(piece);
-
-  for (const c of cells) {
-    if (c.y < 0) {
-      overflow = true;
-      continue;
-    }
-    board[c.y][c.x] = {
-      filled: true,
-      color: piece.color,
-    };
-    lockedCells.push({ x: c.x, y: c.y });
-  }
-
-  return { overflow, lockedCells };
+  return lockInstancesIntoBoard(board, piece, piece.instances);
 }
 
 export interface ClearResolution {

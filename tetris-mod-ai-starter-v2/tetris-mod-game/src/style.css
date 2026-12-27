@@ -149,7 +149,8 @@ canvas {
 .roulette-box {
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+  height: 76px;
   background: #0f141e;
   border: 1px solid #2a364d;
   border-radius: 8px;
@@ -167,23 +168,17 @@ canvas {
 }
 
 .roulette-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
+  width: 54px;
+  height: 54px;
+  border-radius: 10px;
   background: #1e293b;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  font-size: 30px;
   font-weight: 700;
   color: #fbbf24;
   flex-shrink: 0;
-}
-
-.roulette-info strong {
-  font-size: 13px;
-  color: #f8fafc;
-  display: block;
 }
 
 .legend ul {

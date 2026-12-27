@@ -3,15 +3,17 @@ import {
   GameEvent,
   GameRulesConfig,
   GameState,
+  PieceInstance,
   RouletteMechanicId,
   TetrominoId,
 } from '../types/game';
 import presets from '../data/presets.json';
 import {
   createBoard,
-  getGhostOffsetY,
+  getInstanceGhostOffsetY,
+  isInstanceValidPosition,
   isValidPosition,
-  lockPieceIntoBoard,
+  lockInstancesIntoBoard,
   resolveBoardClears,
   tryRotatePiece,
 } from './board';
@@ -197,10 +199,28 @@ export class TetrisModEngine {
       }
 
       case 'HARD_DROP': {
-        const drop = getGhostOffsetY(this.state.board, piece);
-        piece.position.y += drop;
-        this.state.score += drop * 2;
-        this.lockCurrentPiece();
+        let totalDrop = 0;
+        while (
+          this.state.status === 'playing' &&
+          this.state.activePiece &&
+          this.state.activePiece.instances.length > 0
+        ) {
+          const active = this.state.activePiece;
+          const drops = active.instances.map((inst) => ({
+            inst,
+            drop: getInstanceGhostOffsetY(this.state.board, active, inst),
+          }));
+          const minDrop = Math.min(...drops.map((d) => d.drop));
+          if (minDrop > 0) {
+            active.position.y += minDrop;
+            totalDrop += minDrop;
+          }
+          const landed = drops
+            .filter((d) => d.drop === minDrop)
+            .map((d) => d.inst);
+          this.lockInstances(landed);
+        }
+        this.state.score += totalDrop * 2;
         break;
       }
 
@@ -234,11 +254,15 @@ export class TetrisModEngine {
     }
   }
 
-  private lockCurrentPiece(): void {
+  private lockInstances(instancesToLock: PieceInstance[]): void {
     const piece = this.state.activePiece;
-    if (!piece) return;
+    if (!piece || instancesToLock.length === 0) return;
 
-    const { overflow, lockedCells } = lockPieceIntoBoard(this.state.board, piece);
+    const { overflow, lockedCells } = lockInstancesIntoBoard(
+      this.state.board,
+      piece,
+      instancesToLock
+    );
     this.emit({ type: 'PIECE_LOCKED', cells: lockedCells });
 
     if (overflow) {
@@ -279,8 +303,86 @@ export class TetrisModEngine {
       this.state.combo = -1;
     }
 
-    this.state.canHold = true;
-    this.spawnNextPiece();
+    piece.instances = piece.instances.filter(
+      (inst) => !instancesToLock.includes(inst)
+    );
+
+    if (piece.instances.length === 0) {
+      this.state.canHold = true;
+      this.spawnNextPiece();
+    } else {
+      this.state.timers.lockAccMs = 0;
+    }
+  }
+
+  private lockCurrentPiece(): void {
+    const piece = this.state.activePiece;
+    if (!piece) return;
+    this.lockInstances([...piece.instances]);
+  }
+
+  private settleGroundedSiblings(): void {
+    const piece = this.state.activePiece;
+    if (
+      !piece ||
+      piece.instances.length <= 1 ||
+      this.state.status !== 'playing'
+    ) {
+      return;
+    }
+
+    const landed = piece.instances.filter(
+      (inst) => !isInstanceValidPosition(this.state.board, piece, inst, 0, 1)
+    );
+    if (landed.length > 0 && landed.length < piece.instances.length) {
+      this.lockInstances(landed);
+    }
+  }
+
+  private stepGravityDown(): boolean {
+    const piece = this.state.activePiece;
+    if (!piece || this.state.status !== 'playing') return false;
+
+    const canFall: PieceInstance[] = [];
+    const landed: PieceInstance[] = [];
+
+    for (const inst of piece.instances) {
+      if (isInstanceValidPosition(this.state.board, piece, inst, 0, 1)) {
+        canFall.push(inst);
+      } else {
+        landed.push(inst);
+      }
+    }
+
+    if (canFall.length === 0) {
+      return false;
+    }
+
+    if (landed.length === 0) {
+      piece.position.y += 1;
+      return true;
+    }
+
+    // Al posarse una instancia, se fija al tablero y las demás pasan a ser independientes
+    this.lockInstances(landed);
+    if (this.state.status !== 'playing' || !this.state.activePiece) {
+      return false;
+    }
+
+    for (const inst of this.state.activePiece.instances) {
+      if (
+        isInstanceValidPosition(
+          this.state.board,
+          this.state.activePiece,
+          inst,
+          0,
+          1
+        )
+      ) {
+        inst.offset.y += 1;
+      }
+    }
+    return true;
   }
 
   public update(dtMs: number): void {
@@ -330,8 +432,7 @@ export class TetrisModEngine {
     this.state.timers.gravityAccMs += cappedDt;
     while (this.state.timers.gravityAccMs >= gravityMs) {
       this.state.timers.gravityAccMs -= gravityMs;
-      if (isValidPosition(this.state.board, piece, 0, 1)) {
-        piece.position.y += 1;
+      if (this.stepGravityDown()) {
         if (this.state.softDrop) {
           this.state.score += 1;
         }
@@ -340,8 +441,14 @@ export class TetrisModEngine {
       }
     }
 
+    // Si una sub-pieza tocó suelo y la otra sigue en el aire, fijar la posada para liberar la otra
+    this.settleGroundedSiblings();
+
     // 4. Comprobar apoyo para lock delay
-    const grounded = !isValidPosition(this.state.board, piece, 0, 1);
+    const currentAfterGravity = this.state.activePiece;
+    if (!currentAfterGravity || this.state.status !== 'playing') return;
+
+    const grounded = !isValidPosition(this.state.board, currentAfterGravity, 0, 1);
     if (grounded) {
       this.state.timers.lockAccMs += cappedDt;
       if (this.state.timers.lockAccMs >= this.rules.lockDelayMs) {

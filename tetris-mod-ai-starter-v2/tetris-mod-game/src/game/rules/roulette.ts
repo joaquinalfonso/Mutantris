@@ -122,9 +122,11 @@ export function createPieceWithMechanic(
     blocks: def.blocks.map((b) => ({ ...b })),
   };
 
+  const isMutant = mechanic === 'time_mutant' || mechanic === 'move_mutant';
+
   return {
     id: def.id,
-    color: def.color,
+    color: isMutant ? '#ffffff' : def.color,
     position: { x: baseX, y: baseY },
     instances: [singleInstance],
     mechanic,
@@ -210,8 +212,11 @@ export function tryMutateActivePiece(
   if (!nextDef) return null;
 
   const nextInstances: PieceInstance[] = piece.instances.map((inst) => {
-    const rot: RotationState = nextDef.id === 'O' ? 0 : inst.rotation;
-    const blocks = rotateBlocksTimes(nextDef.blocks, rot);
+    const rot: RotationState = inst.rotation;
+    const blocks =
+      nextDef.id === 'O'
+        ? nextDef.blocks.map((b) => ({ ...b }))
+        : rotateBlocksTimes(nextDef.blocks, rot);
     return {
       offset: { ...inst.offset },
       rotation: rot,
@@ -219,13 +224,15 @@ export function tryMutateActivePiece(
     };
   });
 
+  const isMutant =
+    piece.mechanic === 'time_mutant' || piece.mechanic === 'move_mutant';
   const kicks = [0, -1, 1, -2, 2];
   for (const dx of kicks) {
     if (isValidPosition(board, piece, dx, 0, nextInstances)) {
       return {
         ...piece,
         id: nextDef.id,
-        color: nextDef.color,
+        color: isMutant ? '#ffffff' : nextDef.color,
         position: {
           x: piece.position.x + dx,
           y: piece.position.y,

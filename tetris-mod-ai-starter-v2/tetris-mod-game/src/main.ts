@@ -1,3 +1,4 @@
+import { SoundEffects } from './audio/soundEffects';
 import { TetrisModEngine } from './game/engine';
 import { ROULETTE_CATALOG, getMechanicMeta } from './game/rules/roulette';
 import { bindKeyboardInput } from './input/keyboard';
@@ -14,8 +15,6 @@ const comboEl = document.getElementById('combo')!;
 
 const rouletteBoxEl = document.getElementById('roulette-box')!;
 const rouletteIconEl = document.getElementById('roulette-icon')!;
-const rouletteTitleEl = document.getElementById('roulette-title')!;
-const rouletteSubEl = document.getElementById('roulette-sub')!;
 const rouletteBarEl = document.getElementById('roulette-bar') as HTMLElement;
 
 const overlayEl = document.getElementById('overlay')!;
@@ -25,9 +24,21 @@ const restartBtn = document.getElementById('restart-btn')!;
 
 const engine = new TetrisModEngine();
 const renderer = new CanvasRenderer(boardCanvas, nextCanvas, holdCanvas);
+const sfx = new SoundEffects();
 
-bindKeyboardInput((cmd) => engine.dispatch(cmd));
-restartBtn.addEventListener('click', () => engine.dispatch({ type: 'RESTART' }));
+engine.onEvent((ev) => sfx.handleEvent(ev));
+
+bindKeyboardInput((cmd) => {
+  sfx.unlock();
+  if (cmd.type === 'MOVE') sfx.playMove();
+  else if (cmd.type === 'ROTATE') sfx.playRotate();
+  else if (cmd.type === 'HARD_DROP') sfx.playHardDrop();
+  engine.dispatch(cmd);
+});
+restartBtn.addEventListener('click', () => {
+  sfx.unlock();
+  engine.dispatch({ type: 'RESTART' });
+});
 
 function syncHud(): void {
   const s = engine.state;
@@ -44,9 +55,6 @@ function syncHud(): void {
     rouletteBoxEl.classList.add('spinning');
     const currentSpinMeta = ROULETTE_CATALOG[r.displayedIndex];
     rouletteIconEl.textContent = currentSpinMeta.icon;
-    rouletteTitleEl.textContent = 'Girando ruleta...';
-    const secs = (r.remainingMs / 1000).toFixed(1);
-    rouletteSubEl.textContent = `${currentSpinMeta.name} (${secs}s)`;
     const progress =
       ((r.durationMs - r.remainingMs) / Math.max(1, r.durationMs)) * 100;
     rouletteBarEl.style.width = `${Math.min(100, Math.max(0, progress))}%`;
@@ -54,13 +62,9 @@ function syncHud(): void {
     rouletteBoxEl.classList.add('ready');
     const pendingMeta = getMechanicMeta(r.pendingMechanic)!;
     rouletteIconEl.textContent = pendingMeta.icon;
-    rouletteTitleEl.textContent = `Siguiente: ${pendingMeta.name}`;
-    rouletteSubEl.textContent = pendingMeta.shortDesc;
     rouletteBarEl.style.width = '100%';
   } else {
     rouletteIconEl.textContent = '—';
-    rouletteTitleEl.textContent = 'Sin girar';
-    rouletteSubEl.textContent = 'Completa una línea para activar';
     rouletteBarEl.style.width = '0%';
   }
 
