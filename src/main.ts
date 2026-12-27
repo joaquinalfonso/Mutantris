@@ -3,6 +3,11 @@ import { MutantrisModEngine } from './game/engine';
 import { ROULETTE_CATALOG } from './game/rules/roulette';
 import { bindKeyboardInput } from './input/keyboard';
 import { CanvasRenderer } from './render/canvasRenderer';
+import productMetadata from '../package.json';
+
+const productName = productMetadata.name.toUpperCase();
+
+document.title = productName;
 
 const boardCanvas = document.getElementById('game-canvas') as HTMLCanvasElement;
 const nextCanvas = document.getElementById('next-canvas') as HTMLCanvasElement;
@@ -24,12 +29,26 @@ const rouletteQueueEl = document.getElementById('roulette-queue')!;
 
 const overlayEl = document.getElementById('overlay')!;
 const overlayTitleEl = document.getElementById('overlay-title')!;
+const overlayDescriptionEl = document.getElementById('overlay-description')!;
 const overlaySubEl = document.getElementById('overlay-sub')!;
+const overlayAuthorEl = document.getElementById('overlay-author')!;
 const restartBtn = document.getElementById('restart-btn')!;
+
+overlayTitleEl.textContent = productName;
+overlayDescriptionEl.textContent = productMetadata.description;
+overlaySubEl.textContent = `Version ${productMetadata.version}`;
+overlayAuthorEl.textContent = productMetadata.author;
 
 const engine = new MutantrisModEngine();
 const renderer = new CanvasRenderer(boardCanvas, nextCanvas);
 const sfx = new SoundEffects();
+let gameStarted = false;
+
+function startGame(): void {
+  engine.dispatch({ type: 'RESTART' });
+  gameStarted = true;
+  overlayEl.classList.add('hidden');
+}
 
 engine.onEvent((ev) => {
   sfx.handleEvent(ev);
@@ -38,6 +57,10 @@ engine.onEvent((ev) => {
 
 bindKeyboardInput((cmd) => {
   sfx.unlock();
+  if (cmd.type === 'RESTART' && !gameStarted) {
+    startGame();
+    return;
+  }
   if (cmd.type === 'MOVE') sfx.playMove();
   else if (cmd.type === 'ROTATE') sfx.playRotate();
   else if (cmd.type === 'HARD_DROP') sfx.playHardDrop();
@@ -45,7 +68,11 @@ bindKeyboardInput((cmd) => {
 });
 restartBtn.addEventListener('click', () => {
   sfx.unlock();
-  engine.dispatch({ type: 'RESTART' });
+  if (!gameStarted) {
+    startGame();
+  } else {
+    engine.dispatch({ type: 'RESTART' });
+  }
 });
 
 let lastHistorySignature = '';
@@ -120,14 +147,27 @@ function syncHud(): void {
     rouletteBarEl.style.width = '0%';
   }
 
-  if (s.status === 'paused') {
+  if (!gameStarted) {
+    overlayEl.classList.remove('hidden');
+    overlayTitleEl.textContent = productName;
+    overlayDescriptionEl.textContent = productMetadata.description;
+    overlaySubEl.textContent = `Version ${productMetadata.version}`;
+    overlayAuthorEl.textContent = productMetadata.author;
+    restartBtn.textContent = 'Start Game (R)';
+  } else if (s.status === 'paused') {
     overlayEl.classList.remove('hidden');
     overlayTitleEl.textContent = 'PAUSE';
+    overlayDescriptionEl.textContent = '';
     overlaySubEl.textContent = 'Press P to continue';
+    overlayAuthorEl.textContent = '';
+    restartBtn.textContent = 'New Game (R)';
   } else if (s.status === 'gameover') {
     overlayEl.classList.remove('hidden');
     overlayTitleEl.textContent = 'GAME OVER';
+    overlayDescriptionEl.textContent = '';
     overlaySubEl.textContent = `Final Score: ${s.score}`;
+    overlayAuthorEl.textContent = '';
+    restartBtn.textContent = 'New Game (R)';
   } else {
     overlayEl.classList.add('hidden');
   }
@@ -139,7 +179,9 @@ function loop(now: number): void {
   const dt = now - lastTime;
   lastTime = now;
 
-  engine.update(dt);
+  if (gameStarted) {
+    engine.update(dt);
+  }
   renderer.render(engine.state, dt);
   syncHud();
 

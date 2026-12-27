@@ -4,6 +4,8 @@ You can try it here https://joaquinalfonso.github.io/Mutantris/
 
 Base project with context files prepared for AI-assisted development and the **Mechanics Roulette** system:
 
+![Mutantris screenshot with multipiece](./docs/screenshots/mutantris-multipiece.png)
+
 - **Mechanics Roulette**: Activates when at least one line is completed and spins for **5 seconds**, determining which special mechanic will be applied to the next piece to appear.
 - **4 Roulette states**:
   1. **Time-Based Mutant (`⏱`)**: Changes shape every 1 second following the preset order (`L -> T -> I -> O -> S -> Z -> J`).

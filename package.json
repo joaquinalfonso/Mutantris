@@ -2,6 +2,8 @@
   "name": "mutantris",
   "private": true,
   "version": "0.2.0",
+  "description": "A mutant block game with mechanics roulette.",
+  "author": "github.com/joaquinalfonso",
   "type": "module",
   "scripts": {
     "dev": "vite",
