@@ -13,27 +13,27 @@
   "rouletteMechanics": [
     {
       "id": "time_mutant",
-      "name": "Mutante por tiempo",
+      "name": "Time-based mutant",
       "icon": "⏱",
-      "shortDesc": "Cambia de forma cada 1s"
+      "shortDesc": "Changes form every 1s"
     },
     {
       "id": "move_mutant",
-      "name": "Mutante por movimiento",
+      "name": "Movement-based mutant",
       "icon": "⇄",
-      "shortDesc": "Cambia al mover o rotar"
+      "shortDesc": "Changes when moved or rotated"
     },
     {
       "id": "multi_2",
-      "name": "Multipieza ×2",
+      "name": "Multi-piece ×2",
       "icon": "×2",
-      "shortDesc": "2 piezas iguales sincronizadas"
+      "shortDesc": "2 identical, synchronised pieces"
     },
     {
       "id": "fast_fall_2x",
-      "name": "Caída ×2",
+      "name": "Fall ×2",
       "icon": "VV",
-      "shortDesc": "Cae al doble de velocidad"
+      "shortDesc": "It falls at twice the speed"
     }
   ],
   "pieces": {
