@@ -11,7 +11,7 @@
 2. **Fuente de verdad de reglas**: No hardcodear valores de ruleta, rotación o gravedad dentro del bucle de dibujado.
 3. **Coordenadas**: `(0, 0)` es esquina superior izquierda del tablero visible (`x` columnas, `y` filas). Usar siempre helpers de `board.ts`.
 4. **Mutaciones controladas**: Todo cambio de pieza, bloqueo o limpieza de líneas debe pasar por comandos/eventos tipados en `src/types/game.ts`.
-5. **No revertir a Tetris clásico ni reintroducir bombas**: Las bombas fueron eliminadas; toda mecánica especial de pieza nace de la ruleta en `src/game/rules/roulette.ts`.
+5. **No revertir a juego de bloques que desaparecen al formar líneas clásico ni reintroducir bombas**: Las bombas fueron eliminadas; toda mecánica especial de pieza nace de la ruleta en `src/game/rules/roulette.ts`.
 
 ## Zonas de trabajo
 - Seguro para iterar: `src/game/rules/`, `src/render/`, `src/data/presets.json`.

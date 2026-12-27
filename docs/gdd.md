@@ -1,7 +1,7 @@
-# GDD — Tetris Modificado (Ruleta de Mecánicas)
+# GDD — Mutantris (Ruleta de Mecánicas)
 
 ## Concepto
-Puzzle de caída de bloques basado en Tetris donde completar líneas dispara una **ruleta de 5 segundos** que asigna una mutación o multiplicador a la siguiente pieza en caer.
+Puzzle de caída de bloques basado en juego de bloques que desaparecen al formar líneas donde completar líneas dispara una **ruleta de 5 segundos** que asigna una mutación o multiplicador a la siguiente pieza en caer.
 
 ## Core loop
 1. Aparece una pieza activa (normal o afectada por la mecánica resuelta por la ruleta).
@@ -16,7 +16,7 @@ Puzzle de caída de bloques basado en Tetris donde completar líneas dispara una
 - [x] **Mutante por tiempo (`time_mutant`, icono `⏱`)**: Cambia de forma cada 1000 ms en orden fijo `['L', 'T', 'I', 'O', 'S', 'Z', 'J']`.
 - [x] **Mutante por movimiento (`move_mutant`, icono `⇄`)**: Cambia de forma cada vez que el jugador desplaza lateralmente o rota la pieza.
 - [x] **Multipieza ×2 (`multi_2`, icono `×2`)**: Genera 2 copias idénticas con separación horizontal y rotación aleatoria; se mueven y rotan como un bloque rígido.
-- [x] **Caída ×2 (`fast_fall_2x`, icono `⏬`)**: Duplica la velocidad de caída de esa pieza.
+- [x] **Caída ×2 (`fast_fall_2x`, icono `VV`)**: Duplica la velocidad de caída de esa pieza.
 
 ## Controles
 - Izquierda / Derecha: `ArrowLeft` / `ArrowRight` (`A` / `D`)

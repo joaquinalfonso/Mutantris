@@ -30,7 +30,7 @@ import {
 const ALL_PIECES: TetrominoId[] = ['I', 'O', 'T', 'S', 'Z', 'J', 'L'];
 const MULTIPLIER_DURATION_MS = 20000;
 
-export class TetrisModEngine {
+export class MutantrisModEngine {
   public readonly rules: GameRulesConfig = presets.rules as GameRulesConfig;
   public state: GameState;
   private bag: TetrominoId[] = [];

@@ -7,7 +7,7 @@
   - `time_mutant` (`⏱`) — cambio cada 1s siguiendo orden preestablecido.
   - `move_mutant` (`⇄`) — cambio en cada movimiento lateral o rotación.
   - `multi_2` (`×2`) — 2 piezas iguales rígidas con separación y rotación iniciales aleatorias.
-  - `fast_fall_2x` (`⏬`) — caída al doble de velocidad.
+  - `fast_fall_2x` (`VV`) — caída al doble de velocidad.
 - [x] Indicadores visuales de ruleta girando, mecánica en cola para la siguiente pieza y mecánica activa en la pieza actual.
 
 ## Próximos pasos sugeridos

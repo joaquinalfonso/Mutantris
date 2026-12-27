@@ -1,4 +1,4 @@
-# Tetris Modificado — Ruleta de Mecánicas (TypeScript + Vite + Canvas)
+# Mutantris — Juego de bloques que desaparecen al formar líneas
 
 Proyecto base operativo con ficheros de contexto preparados para desarrollo asistido por IA y el sistema de **Ruleta de Mecánicas**:
 
@@ -7,7 +7,7 @@ Proyecto base operativo con ficheros de contexto preparados para desarrollo asis
   1. **Mutante por tiempo (`⏱`)**: Cambia de forma cada 1 segundo siguiendo el orden preestablecido (`L -> T -> I -> O -> S -> Z -> J`).
   2. **Mutante por movimiento (`⇄`)**: Cambia de forma cada vez que el jugador mueve o rota la pieza.
   3. **Multipieza ×2 (`×2`)**: Caen 2 piezas iguales a la vez como un conjunto rígido con separación y rotación iniciales aleatorias.
-  4. **Caída ×2 (`⏬`)**: La pieza cae al doble de velocidad respecto a una normal.
+  4. **Caída ×2 (`VV`)**: La pieza cae al doble de velocidad respecto a una normal.
 
 ## Ejecución rápida
 

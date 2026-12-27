@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TETRIS // RULETA DE MECÁNICAS</title>
+    <title>MUTANTRIS</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -16,27 +16,27 @@
     <main class="layout">
       <section class="side-panel">
         <div class="card stats">
-          <div class="stat"><span>PUNTOS</span><strong id="score">0</strong></div>
-          <div class="stat"><span>LÍNEAS</span><strong id="lines">0</strong></div>
-          <div class="stat"><span>NIVEL</span><strong id="level">1</strong></div>
+          <div class="stat"><span>POINTS</span><strong id="score">0</strong></div>
+          <div class="stat"><span>LINES</span><strong id="lines">0</strong></div>
+          <div class="stat"><span>LEVEL</span><strong id="level">1</strong></div>
           <div class="stat"><span>COMBO</span><strong id="combo">0</strong></div>
         </div>
 
         <div id="multiplier-card" class="card multiplier-card">
           <div class="multiplier-row">
-            <span>MULTIPLICADOR</span>
+            <span>MULTIPLIER</span>
             <strong id="multiplier-value" class="multiplier-value">×1</strong>
           </div>
           <div class="meter-bg small-meter">
             <div id="multiplier-bar" class="meter-fill multiplier-fill"></div>
           </div>
-          <span id="multiplier-sub" class="muted">Encadena piezas modificadas</span>
+          <span id="multiplier-sub" class="muted">Chain together modified pieces</span>
         </div>
 
         <div class="card history-card">
-          <h2>HISTORIAL DE LÍNEAS</h2>
+          <h2>LINE HISTORY</h2>
           <ul id="score-history" class="score-history">
-            <li class="muted">Sin líneas completadas</li>
+            <li class="muted">No completed lines</li>
           </ul>
         </div>
       </section>
@@ -44,15 +44,15 @@
       <section class="board-wrap">
         <canvas id="game-canvas" width="300" height="600"></canvas>
         <div id="overlay" class="overlay hidden">
-          <h1 id="overlay-title">PAUSA</h1>
-          <p id="overlay-sub">Pulsa P para continuar</p>
-          <button id="restart-btn" type="button">Nueva partida (R)</button>
+          <h1 id="overlay-title">PAUSE</h1>
+          <p id="overlay-sub">Press P to continue</p>
+          <button id="restart-btn" type="button">New Game (R)</button>
         </div>
       </section>
 
       <section class="side-panel">
         <div class="card roulette-card">
-          <h2>RULETA DE MECÁNICAS <span id="roulette-queue" class="key hidden">+0</span></h2>
+          <h2>SPECIALS WHEEL<span id="roulette-queue" class="key hidden">+0</span></h2>
           <div id="roulette-box" class="roulette-box">
             <span id="roulette-icon" class="roulette-icon"></span>
           </div>
@@ -62,20 +62,20 @@
         </div>
 
         <div class="card">
-          <h2>SIGUIENTES</h2>
+          <h2>NEXT</h2>
           <canvas id="next-canvas" width="120" height="270"></canvas>
         </div>
 
         <div class="card legend">
-          <h2>ESTADOS RULETA</h2>
+          <h2>SPECIALS</h2>
           <ul>
-            <li><span class="ico">⏱</span> <strong>Mutante tiempo:</strong> Cambia cada 1s</li>
-            <li><span class="ico">⇄</span> <strong>Mutante mov.:</strong> Cambia al mover/rotar</li>
-            <li><span class="ico">×2</span> <strong>Multipieza ×2:</strong> 2 piezas sincronizadas</li>
-            <li><span class="ico">⏬</span> <strong>Caída ×2:</strong> Doble velocidad</li>
+            <li><span class="ico">⏱</span> <strong>Time mutant:</strong> Changes each 1s</li>
+            <li><span class="ico">⇄</span> <strong>Mutant mov.:</strong> Changes at move/rotate</li>
+            <li><span class="ico">×2</span> <strong>Multipiece ×2:</strong> 2 synchronized pieces</li>
+            <li><span class="ico">VV</span> <strong>Fall ×2:</strong> Double speed</li>
           </ul>
           <p class="controls-help">
-            ←→ Mover · ↑/X/Z Rotar · ↓ Bajar rápido · Espacio Caída instantánea · P Pausa · R Reiniciar
+            ←→ Move · ↑/X/Z Rotate · ↓ Quick Down · Space: Instant Drop · P: Pause · R: Restart
           </p>
         </div>
       </section>

@@ -1,5 +1,5 @@
 import { SoundEffects } from './audio/soundEffects';
-import { TetrisModEngine } from './game/engine';
+import { MutantrisModEngine } from './game/engine';
 import { ROULETTE_CATALOG } from './game/rules/roulette';
 import { bindKeyboardInput } from './input/keyboard';
 import { CanvasRenderer } from './render/canvasRenderer';
@@ -27,7 +27,7 @@ const overlayTitleEl = document.getElementById('overlay-title')!;
 const overlaySubEl = document.getElementById('overlay-sub')!;
 const restartBtn = document.getElementById('restart-btn')!;
 
-const engine = new TetrisModEngine();
+const engine = new MutantrisModEngine();
 const renderer = new CanvasRenderer(boardCanvas, nextCanvas);
 const sfx = new SoundEffects();
 
@@ -60,13 +60,13 @@ function syncScoreHistory(): void {
   lastHistorySignature = sig;
 
   if (history.length === 0) {
-    scoreHistoryEl.innerHTML = '<li class="muted">Sin líneas completadas</li>';
+    scoreHistoryEl.innerHTML = '<li class="muted">No completed lines</li>';
     return;
   }
 
   scoreHistoryEl.innerHTML = history
     .map((entry) => {
-      const label = entry.lines === 1 ? '1 línea' : `${entry.lines} líneas`;
+      const label = entry.lines === 1 ? '1 line' : `${entry.lines} lines`;
       const multBadge =
         entry.multiplier > 1
           ? `<span class="history-mult">×${entry.multiplier}</span>`
@@ -92,7 +92,7 @@ function syncHud(): void {
     multiplierSubEl.textContent = `Racha activa · ${secs}s`;
   } else {
     multiplierBarEl.style.width = '0%';
-    multiplierSubEl.textContent = '3-4 líneas o +1 ruleta para ×2';
+    multiplierSubEl.textContent = '3-4 lines o +1 wheel to ×2';
   }
 
   syncScoreHistory();
@@ -122,12 +122,12 @@ function syncHud(): void {
 
   if (s.status === 'paused') {
     overlayEl.classList.remove('hidden');
-    overlayTitleEl.textContent = 'PAUSA';
-    overlaySubEl.textContent = 'Pulsa P para continuar';
+    overlayTitleEl.textContent = 'PAUSE';
+    overlaySubEl.textContent = 'Press P to continue';
   } else if (s.status === 'gameover') {
     overlayEl.classList.remove('hidden');
-    overlayTitleEl.textContent = 'FIN DE PARTIDA';
-    overlaySubEl.textContent = `Puntuación final: ${s.score}`;
+    overlayTitleEl.textContent = 'GAME OVER';
+    overlaySubEl.textContent = `Final Score: ${s.score}`;
   } else {
     overlayEl.classList.add('hidden');
   }
