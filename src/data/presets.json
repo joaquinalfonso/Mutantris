@@ -16,7 +16,7 @@
       "id": "time_mutant",
       "name": "Time-based mutant",
       "icon": "⏱",
-      "shortDesc": "Changes form every 1s"
+      "shortDesc": "Changes every second"
     },
     {
       "id": "move_mutant",

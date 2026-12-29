@@ -164,17 +164,13 @@ body {
 }
 
 .touch-controls [data-action='mute'] {
-  color: #05030d;
-  background: #ffd60a;
-  border-color: #ffffff;
-  font-size: 10px;
+  color: #ffd60a;
+  background: #000;
 }
 
 .touch-controls [data-action='pause'] {
-  color: #05030d;
-  background: #ffd60a;
-  border-color: #ffffff;
-  font-size: 10px;
+  color: #ffd60a;
+  background: #000;
 }
 
 canvas {
