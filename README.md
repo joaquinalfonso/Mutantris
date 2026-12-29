@@ -6,7 +6,7 @@ Every time a line is completed, a mechanics roulette may activate and modify the
 
 You can try the game at https://joaquinalfonso.github.io/Mutantris/
 
-![Mutantris screenshot with multipiece](./docs/screenshots/mutantris-multipiece-0-3-0.png)
+![Mutantris screenshot with multipiece](./docs/screenshots/mutantris-multipiece-0.4.0.png)
 
 ## Game mechanics
 
