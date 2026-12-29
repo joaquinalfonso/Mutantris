@@ -350,8 +350,11 @@ export class CanvasRenderer {
       return;
     }
 
-    const isMutant = mechanic === 'time_mutant' || mechanic === 'move_mutant';
-    const overrideColor = isMutant ? '#ffffff' : undefined;
+    const isWhite =
+      mechanic === 'time_mutant' ||
+      mechanic === 'move_mutant' ||
+      mechanic === 'detachment';
+    const overrideColor = isWhite ? '#ffffff' : undefined;
 
     this.drawMiniPiece(
       ctx,

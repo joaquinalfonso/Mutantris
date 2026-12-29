@@ -11,6 +11,8 @@ import {
 import presets from '../data/presets.json';
 import {
   createBoard,
+  getAllAbsoluteBlocks,
+  getGhostOffsetY,
   getInstanceGhostOffsetY,
   isInstanceValidPosition,
   isValidPosition,
@@ -213,6 +215,19 @@ export class MutantrisModEngine {
         const targetPiece = piece;
         const dropColor = targetPiece.color;
         const droppedCells: Coord[] = [];
+        if (targetPiece.mechanic === 'detachment') {
+          targetPiece.position.y += getGhostOffsetY(this.state.board, targetPiece);
+          const detachedCells = this.detachAndLockCurrentPiece();
+          droppedCells.push(...detachedCells);
+          if (droppedCells.length > 0) {
+            this.emit({
+              type: 'HARD_DROPPED',
+              cells: droppedCells,
+              color: dropColor,
+            });
+          }
+          break;
+        }
         while (
           this.state.status === 'playing' &&
           this.state.activePiece === targetPiece &&
@@ -343,7 +358,53 @@ export class MutantrisModEngine {
   private lockCurrentPiece(): void {
     const piece = this.state.activePiece;
     if (!piece) return;
+    if (piece.mechanic === 'detachment') {
+      this.detachAndLockCurrentPiece();
+      return;
+    }
     this.lockInstances([...piece.instances]);
+  }
+
+  private detachAndLockCurrentPiece(): Coord[] {
+    const piece = this.state.activePiece;
+    if (!piece) return [];
+
+    const cols = this.state.board[0].length;
+    const rows = this.state.board.length;
+    const simulation = this.state.board.map((row) =>
+      row.map((cell) => ({ ...cell }))
+    );
+    const finalCells: Coord[] = [];
+
+    const blocks = getAllAbsoluteBlocks(piece).sort((a, b) => b.y - a.y);
+    for (const block of blocks) {
+      if (block.x < 0 || block.x >= cols) continue;
+      if (block.y < 0) {
+        this.state.status = 'gameover';
+        this.emit({ type: 'GAME_OVER', finalScore: this.state.score });
+        return [];
+      }
+
+      let y = block.y;
+      while (
+        y + 1 < rows &&
+        (y + 1 < 0 || !simulation[y + 1][block.x].filled)
+      ) {
+        y++;
+      }
+      if (y >= 0 && y < rows) {
+        simulation[y][block.x] = { filled: true, color: piece.color };
+        finalCells.push({ x: block.x, y });
+      }
+    }
+
+    piece.position = { x: 0, y: 0 };
+    piece.instances = finalCells.map((cell) => ({
+      offset: { x: cell.x, y: cell.y },
+      rotation: 0,
+      blocks: [{ x: 0, y: 0 }],
+    }));
+    return this.lockInstances([...piece.instances]);
   }
 
   private settleGroundedSiblings(): void {

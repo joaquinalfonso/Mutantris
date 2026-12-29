@@ -134,11 +134,14 @@ export function createPieceWithMechanic(
     blocks: def.blocks.map((b) => ({ ...b })),
   };
 
-  const isMutant = mechanic === 'time_mutant' || mechanic === 'move_mutant';
+  const isWhite =
+    mechanic === 'time_mutant' ||
+    mechanic === 'move_mutant' ||
+    mechanic === 'detachment';
 
   return {
     id: def.id,
-    color: isMutant ? '#ffffff' : def.color,
+    color: isWhite ? '#ffffff' : def.color,
     position: { x: baseX, y: baseY },
     instances: [singleInstance],
     mechanic,

@@ -35,6 +35,12 @@
       "name": "Fall ×2",
       "icon": "VV",
       "shortDesc": "It falls at twice the speed"
+    },
+    {
+      "id": "detachment",
+      "name": "Detachment",
+      "icon": "¤",
+      "shortDesc": "Blocks detach and fall independently"
     }
   ],
   "pieces": {

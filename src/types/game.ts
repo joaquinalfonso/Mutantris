@@ -25,7 +25,8 @@ export type RouletteMechanicId =
   | 'time_mutant'
   | 'move_mutant'
   | 'multi_2'
-  | 'fast_fall_2x';
+  | 'fast_fall_2x'
+  | 'detachment';
 
 export interface RouletteMechanicMeta {
   id: RouletteMechanicId;
