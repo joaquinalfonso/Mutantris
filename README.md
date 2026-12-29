@@ -1,27 +1,72 @@
 # Mutantris — Mutant Block Game
 
-You can try it here https://joaquinalfonso.github.io/Mutantris/
+Mutantris is a tribute to the classic falling-block puzzle game. It keeps the familiar idea of placing tetrominoes, organizing the board, and preventing pieces from reaching the top, while adding mechanics inspired by modern games and randomized variant systems.
 
-Base project with context files prepared for AI-assisted development and the **Mechanics Roulette** system:
+Every time a line is completed, a mechanics roulette may activate and modify the next piece. This keeps the recognizable gameplay while introducing changes to shape, speed, multiplicity, and landing behavior.
+
+You can try the game at https://joaquinalfonso.github.io/Mutantris/
 
 ![Mutantris screenshot with multipiece](./docs/screenshots/mutantris-multipiece-0-3-0.png)
 
-- **Mechanics Roulette**: Activates when at least one line is completed and spins for **5 seconds**, determining which special mechanic will be applied to the next piece to appear.
-- **4 Roulette states**:
-  1. **Time-Based Mutant (`⏱`)**: Changes shape every 1 second following the preset order (`L -> T -> I -> O -> S -> Z -> J`).
-  2. **Movement-Based Mutant (`⇄`)**: Changes shape every time the player moves or rotates the piece.
-  3. **×2 Multi-Piece (`×2`)**: Two identical pieces fall at the same time as a rigid set with random initial separation and rotation.
-  4. **×2 Fall (`VV`)**: The piece falls at twice the normal speed.
-  5. **Detachment (`¤`)**: When the piece lands, each block detaches and falls independently into available gaps.
+## Game mechanics
 
-- **Local record**: the highest score is saved in `localStorage`.
-- **Scoring**: only cleared lines award points; combo increases the line score multiplicatively.
-- **New record**: the game shows a congratulations message when the local record is surpassed.
-- **Mute**: press `M` to mute or restore sound effects.
+- **Mechanics roulette:** completing lines starts a 5-second roulette. The selected mechanic is applied to subsequent pieces, and multiple roulettes can queue up.
+- **Time mutant (`⏱`):** the piece automatically changes shape every second, following the order `L -> T -> I -> O -> S -> Z -> J`.
+- **Movement mutant (`⇄`):** moving or rotating the piece triggers a controlled shape change.
+- **×2 multi-piece (`×2`):** two identical pieces fall together with randomized initial separation and rotation.
+- **×2 fast fall (`VV`):** the piece falls twice as fast as its normal gravity speed.
+- **Detachment (`¤`):** when touching the ground, each block detaches and falls independently until it finds an available gap.
 
-## Quick Play
+## Scoring system
+
+- Only completed lines award points.
+- Clearing multiple lines awards a higher base score.
+- The current level and active multiplier affect the points earned.
+- The score for each line is multiplied by the current combo.
+- Movement and soft or hard drops no longer award points.
+
+## Progression and features
+
+- Gravity speed increases as the level rises.
+- Special pieces can start a mechanics roulette after lines are completed.
+- The multiplier activates through streaks and remains active for a limited time.
+- The history of the latest completed lines is displayed.
+- The maximum local record is automatically saved using `localStorage`.
+- A congratulations message appears when the record is surpassed.
+- Sound effects can be muted with `M`; this preference is also saved locally.
+
+## Controls
+
+| Action | Keyboard |
+| --- | --- |
+| Move | Left/right arrows or `A`/`D` |
+| Rotate | Up arrow, `X`, or `Z` |
+| Soft drop | Down arrow or `S` |
+| Hard drop | Space |
+| Pause | `P` |
+| Start/restart | `R` |
+| Mute | `M` |
+
+Touch buttons are displayed below the board on mobile devices for movement, rotation, soft drop, hard drop, pause, and mute.
+
+## Local development
 
 ```bash
 npm install
 npm run dev
 ```
+
+To check types and generate a production build:
+
+```bash
+npm run typecheck
+npm run build
+```
+
+## Technology
+
+- TypeScript
+- Vite
+- HTML5 Canvas 2D
+- Web Audio API
+- `localStorage`
