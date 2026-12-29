@@ -213,7 +213,6 @@ export class MutantrisModEngine {
         const targetPiece = piece;
         const dropColor = targetPiece.color;
         const droppedCells: Coord[] = [];
-        let totalDrop = 0;
         while (
           this.state.status === 'playing' &&
           this.state.activePiece === targetPiece &&
@@ -226,7 +225,6 @@ export class MutantrisModEngine {
           const minDrop = Math.min(...drops.map((d) => d.drop));
           if (minDrop > 0) {
             targetPiece.position.y += minDrop;
-            totalDrop += minDrop;
           }
           const landed = drops
             .filter((d) => d.drop === minDrop)
@@ -240,7 +238,6 @@ export class MutantrisModEngine {
             color: dropColor,
           });
         }
-        this.state.score += totalDrop * 2 * this.getScoreMultiplier();
         break;
       }
     }
@@ -291,9 +288,7 @@ export class MutantrisModEngine {
       this.state.combo++;
       const mult = this.getScoreMultiplier();
       const basePoints = [0, 100, 300, 500, 800][clearedRows.length] ?? 1000;
-      const comboBonus = Math.max(0, this.state.combo - 1) * 50;
-      const scoreDelta =
-        (basePoints + comboBonus) * this.state.level * mult;
+      const scoreDelta = basePoints * this.state.level * mult * this.state.combo;
 
       this.state.score += scoreDelta;
       this.state.lines += clearedRows.length;
@@ -485,11 +480,7 @@ export class MutantrisModEngine {
     this.state.timers.gravityAccMs += cappedDt;
     while (this.state.timers.gravityAccMs >= gravityMs) {
       this.state.timers.gravityAccMs -= gravityMs;
-      if (this.stepGravityDown()) {
-        if (this.state.softDrop) {
-          this.state.score += 1 * this.getScoreMultiplier();
-        }
-      } else {
+      if (!this.stepGravityDown()) {
         break;
       }
     }

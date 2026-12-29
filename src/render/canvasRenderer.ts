@@ -353,19 +353,6 @@ export class CanvasRenderer {
     const isMutant = mechanic === 'time_mutant' || mechanic === 'move_mutant';
     const overrideColor = isMutant ? '#ffffff' : undefined;
 
-    if (mechanic === 'fast_fall_2x') {
-      ctx.save();
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
-      ctx.lineWidth = 1.5;
-      for (let i = -1; i <= 1; i++) {
-        ctx.beginPath();
-        ctx.moveTo(cx + i * 14, cy - size * 1.45);
-        ctx.lineTo(cx + i * 14, cy - size * 0.95);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-
     this.drawMiniPiece(
       ctx,
       id,

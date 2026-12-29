@@ -13,6 +13,11 @@ Base project with context files prepared for AI-assisted development and the **M
   3. **×2 Multi-Piece (`×2`)**: Two identical pieces fall at the same time as a rigid set with random initial separation and rotation.
   4. **×2 Fall (`VV`)**: The piece falls at twice the normal speed.
 
+- **Local record**: the highest score is saved in `localStorage`.
+- **Scoring**: only cleared lines award points; combo increases the line score multiplicatively.
+- **New record**: the game shows a congratulations message when the local record is surpassed.
+- **Mute**: press `M` to mute or restore sound effects.
+
 ## Quick Play
 
 ```bash

@@ -3,6 +3,7 @@ import { MutantrisModEngine } from './game/engine';
 import { ROULETTE_CATALOG } from './game/rules/roulette';
 import { bindKeyboardInput } from './input/keyboard';
 import { CanvasRenderer } from './render/canvasRenderer';
+import { GameCommand } from './types/game';
 import productMetadata from '../package.json';
 
 const productName = productMetadata.name.toUpperCase();
@@ -13,6 +14,7 @@ const boardCanvas = document.getElementById('game-canvas') as HTMLCanvasElement;
 const nextCanvas = document.getElementById('next-canvas') as HTMLCanvasElement;
 
 const scoreEl = document.getElementById('score')!;
+const highScoreEl = document.getElementById('high-score')!;
 const linesEl = document.getElementById('lines')!;
 const levelEl = document.getElementById('level')!;
 const comboEl = document.getElementById('combo')!;
@@ -24,6 +26,7 @@ const scoreHistoryEl = document.getElementById('score-history')!;
 
 const rouletteBoxEl = document.getElementById('roulette-box')!;
 const rouletteIconEl = document.getElementById('roulette-icon')!;
+const rouletteMeterEl = document.getElementById('roulette-meter')!;
 const rouletteBarEl = document.getElementById('roulette-bar') as HTMLElement;
 const rouletteQueueEl = document.getElementById('roulette-queue')!;
 
@@ -33,6 +36,8 @@ const overlayDescriptionEl = document.getElementById('overlay-description')!;
 const overlaySubEl = document.getElementById('overlay-sub')!;
 const overlayAuthorEl = document.getElementById('overlay-author')!;
 const restartBtn = document.getElementById('restart-btn')!;
+const soundStatusEl = document.getElementById('sound-status')!;
+const recordMessageEl = document.getElementById('record-message')!;
 
 overlayTitleEl.textContent = productName;
 overlayDescriptionEl.textContent = productMetadata.description;
@@ -41,11 +46,61 @@ overlayAuthorEl.textContent = productMetadata.author;
 
 const engine = new MutantrisModEngine();
 const renderer = new CanvasRenderer(boardCanvas, nextCanvas);
-const sfx = new SoundEffects();
+const highScoreKey = `${productMetadata.name}.highScore`;
+const muteKey = `${productMetadata.name}.muted`;
+
+function readStoredNumber(key: string): number {
+  try {
+    const value = Number.parseInt(localStorage.getItem(key) ?? '0', 10);
+    return Number.isFinite(value) && value > 0 ? value : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function readStoredMute(): boolean {
+  try {
+    return localStorage.getItem(muteKey) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+let highScore = readStoredNumber(highScoreKey);
+highScoreEl.textContent = String(highScore);
+let sessionRecordBaseline = highScore;
+let recordMessageShown = false;
+let recordMessageTimer: number | undefined;
+
+function showRecordMessage(): void {
+  recordMessageShown = true;
+  recordMessageEl.classList.remove('hidden');
+  if (recordMessageTimer !== undefined) {
+    window.clearTimeout(recordMessageTimer);
+  }
+  recordMessageTimer = window.setTimeout(() => {
+    recordMessageEl.classList.add('hidden');
+  }, 2500);
+}
+
+const sfx = new SoundEffects(readStoredMute());
+
+function syncMuteStatus(): void {
+  soundStatusEl.textContent = sfx.isMuted() ? 'Muted' : 'Sound';
+}
+
+syncMuteStatus();
 let gameStarted = false;
+
+function resetRecordSession(): void {
+  sessionRecordBaseline = highScore;
+  recordMessageShown = false;
+  recordMessageEl.classList.add('hidden');
+}
 
 function startGame(): void {
   engine.dispatch({ type: 'RESTART' });
+  resetRecordSession();
   gameStarted = true;
   overlayEl.classList.add('hidden');
 }
@@ -55,23 +110,93 @@ engine.onEvent((ev) => {
   renderer.handleEvent(ev);
 });
 
-bindKeyboardInput((cmd) => {
+function dispatchGameCommand(cmd: GameCommand): void {
   sfx.unlock();
   if (cmd.type === 'RESTART' && !gameStarted) {
     startGame();
     return;
   }
+  if (cmd.type === 'RESTART') {
+    resetRecordSession();
+  }
   if (cmd.type === 'MOVE') sfx.playMove();
   else if (cmd.type === 'ROTATE') sfx.playRotate();
   else if (cmd.type === 'HARD_DROP') sfx.playHardDrop();
   engine.dispatch(cmd);
+}
+
+function toggleMute(): void {
+    sfx.toggleMute();
+    try {
+      localStorage.setItem(muteKey, String(sfx.isMuted()));
+    } catch {
+      // El estado de silencio sigue funcionando aunque storage no esté disponible.
+    }
+    syncMuteStatus();
+}
+
+bindKeyboardInput(dispatchGameCommand, toggleMute);
+
+const touchControls = document.querySelectorAll<HTMLButtonElement>(
+  '.touch-controls [data-action]'
+);
+
+let holdInterval: number | undefined;
+
+function clearHold(): void {
+  if (holdInterval !== undefined) {
+    window.clearInterval(holdInterval);
+    holdInterval = undefined;
+  }
+}
+
+touchControls.forEach((button) => {
+  const action = button.dataset.action;
+
+  if (action === 'left' || action === 'right') {
+    const command: GameCommand =
+      action === 'left' ? { type: 'MOVE', dx: -1 } : { type: 'MOVE', dx: 1 };
+    button.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      clearHold();
+      dispatchGameCommand(command);
+      holdInterval = window.setInterval(() => dispatchGameCommand(command), 110);
+    });
+    button.addEventListener('pointerup', clearHold);
+    button.addEventListener('pointercancel', clearHold);
+    button.addEventListener('pointerleave', clearHold);
+  } else if (action === 'down') {
+    button.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      dispatchGameCommand({ type: 'SOFT_DROP', active: true });
+    });
+    const stopSoftDrop = () =>
+      dispatchGameCommand({ type: 'SOFT_DROP', active: false });
+    button.addEventListener('pointerup', stopSoftDrop);
+    button.addEventListener('pointercancel', stopSoftDrop);
+    button.addEventListener('pointerleave', stopSoftDrop);
+  } else {
+    button.addEventListener('click', () => {
+      if (action === 'rotate') {
+        dispatchGameCommand({ type: 'ROTATE', dir: 1 });
+      } else if (action === 'hard-drop') {
+        dispatchGameCommand({ type: 'HARD_DROP' });
+      } else if (action === 'pause') {
+        dispatchGameCommand({ type: 'PAUSE_TOGGLE' });
+      } else if (action === 'mute') {
+        toggleMute();
+      }
+    });
+  }
 });
+
 restartBtn.addEventListener('click', () => {
   sfx.unlock();
   if (!gameStarted) {
     startGame();
   } else {
     engine.dispatch({ type: 'RESTART' });
+    resetRecordSession();
   }
 });
 
@@ -106,6 +231,18 @@ function syncScoreHistory(): void {
 function syncHud(): void {
   const s = engine.state;
   scoreEl.textContent = String(s.score);
+  if (s.score > highScore) {
+    highScore = s.score;
+    highScoreEl.textContent = String(highScore);
+    try {
+      localStorage.setItem(highScoreKey, String(highScore));
+    } catch {
+      // El récord sigue activo en memoria aunque storage no esté disponible.
+    }
+  }
+  if (!recordMessageShown && s.score > sessionRecordBaseline) {
+    showRecordMessage();
+  }
   linesEl.textContent = String(s.lines);
   levelEl.textContent = String(s.level);
   comboEl.textContent = String(s.combo);
@@ -116,7 +253,7 @@ function syncHud(): void {
   if (mult > 1) {
     const secs = (s.multiplierTimerMs / 1000).toFixed(1);
     multiplierBarEl.style.width = `${Math.min(100, (s.multiplierTimerMs / 20000) * 100)}%`;
-    multiplierSubEl.textContent = `Racha activa · ${secs}s`;
+    multiplierSubEl.textContent = `Active streak · ${secs}s`;
   } else {
     multiplierBarEl.style.width = '0%';
     multiplierSubEl.textContent = '3-4 lines o +1 roulette to ×2';
@@ -127,15 +264,19 @@ function syncHud(): void {
   // Sincronización de la ruleta de mecánicas
   const r = s.roulette;
   rouletteBoxEl.classList.remove('spinning', 'ready');
+  rouletteBoxEl.classList.toggle('hidden', !r.spinning);
+  rouletteMeterEl.classList.toggle('hidden', !r.spinning);
 
   if (r.queuedSpins > 0) {
-    rouletteQueueEl.textContent = `+${r.queuedSpins} en cola`;
+    rouletteQueueEl.textContent = `+${r.queuedSpins} in a row`;
     rouletteQueueEl.classList.remove('hidden');
   } else {
     rouletteQueueEl.classList.add('hidden');
   }
 
   if (r.spinning) {
+    rouletteBoxEl.classList.remove('hidden');
+    rouletteMeterEl.classList.remove('hidden');
     rouletteBoxEl.classList.add('spinning');
     const currentSpinMeta = ROULETTE_CATALOG[r.displayedIndex];
     rouletteIconEl.textContent = currentSpinMeta.icon;
@@ -143,6 +284,8 @@ function syncHud(): void {
       ((r.durationMs - r.remainingMs) / Math.max(1, r.durationMs)) * 100;
     rouletteBarEl.style.width = `${Math.min(100, Math.max(0, progress))}%`;
   } else {
+    rouletteBoxEl.classList.add('hidden');
+    rouletteMeterEl.classList.add('hidden');
     rouletteIconEl.textContent = '';
     rouletteBarEl.style.width = '0%';
   }

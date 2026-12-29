@@ -8,6 +8,10 @@ export class SoundEffects {
   private master: GainNode | null = null;
   private muted = false;
 
+  constructor(muted = false) {
+    this.muted = muted;
+  }
+
   private ensureContext(): AudioContext | null {
     if (this.muted || typeof window === 'undefined') return null;
     if (!this.ctx) {
@@ -37,6 +41,29 @@ export class SoundEffects {
 
   public unlock(): void {
     this.ensureContext();
+  }
+
+  public isMuted(): boolean {
+    return this.muted;
+  }
+
+  public setMuted(muted: boolean): void {
+    this.muted = muted;
+    if (this.master && this.ctx) {
+      this.master.gain.setTargetAtTime(
+        muted ? 0 : 0.75,
+        this.ctx.currentTime,
+        0.01
+      );
+    }
+    if (!muted) {
+      this.ensureContext();
+    }
+  }
+
+  public toggleMute(): boolean {
+    this.setMuted(!this.muted);
+    return this.muted;
   }
 
   public handleEvent(event: GameEvent): void {

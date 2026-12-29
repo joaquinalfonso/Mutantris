@@ -1,9 +1,12 @@
 import { GameCommand } from '../types/game';
 
-export function bindKeyboardInput(dispatch: (cmd: GameCommand) => void): () => void {
+export function bindKeyboardInput(
+  dispatch: (cmd: GameCommand) => void,
+  onMute?: () => void
+): () => void {
   const onKeyDown = (e: KeyboardEvent) => {
     if (
-      ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(
+      ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'KeyM'].includes(
         e.code
       )
     ) {
@@ -38,6 +41,9 @@ export function bindKeyboardInput(dispatch: (cmd: GameCommand) => void): () => v
         break;
       case 'KeyR':
         if (!e.repeat) dispatch({ type: 'RESTART' });
+        break;
+      case 'KeyM':
+        if (!e.repeat) onMute?.();
         break;
     }
   };
