@@ -1,3 +1,13 @@
+ :root {
+  --combo-progress-gradient: repeating-linear-gradient(
+    90deg,
+    #ffd60a 0px,
+    #ffd60a 8px,
+    #ff7b00 8px,
+    #ff7b00 16px
+  );
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -61,6 +71,29 @@ body {
   text-shadow: 2px 2px 0 #000000;
 }
 
+.program-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  text-align: center;
+}
+
+.program-name {
+  font-size: 14px;
+  color: #ff2a85;
+  text-shadow: 2px 2px 0 #000000;
+}
+
+.program-author,
+.program-version {
+  font-size: 7px;
+  color: #9d8df1;
+}
+
+.program-version {
+  color: #ffd60a;
+}
+
 .roulette-card {
   height: 144px;
   overflow: hidden;
@@ -103,12 +136,74 @@ body {
   width: 100%;
   border: 4px solid #00f5d4;
   border-radius: 0;
-  overflow: hidden;
+  overflow: visible;
   background: #05030d;
   box-shadow:
     0 0 0 3px #000000,
     6px 6px 0 #000000,
     0 0 22px rgba(0, 245, 212, 0.22);
+}
+
+.board-wrap.multiplier-active {
+  border-color: transparent;
+  background: #05030d;
+}
+
+.board-wrap.multiplier-active::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    var(--combo-progress-gradient) top left / 100% 4px no-repeat,
+    repeating-linear-gradient(
+        180deg,
+        #ffd60a 0px,
+        #ffd60a 8px,
+        #ff7b00 8px,
+        #ff7b00 16px
+      )
+      top right / 4px 100% no-repeat,
+    var(--combo-progress-gradient) bottom left / 100% 4px no-repeat,
+    repeating-linear-gradient(
+        180deg,
+        #ffd60a 0px,
+        #ffd60a 8px,
+        #ff7b00 8px,
+        #ff7b00 16px
+      )
+      top left / 4px 100% no-repeat;
+}
+
+.board-particle-layer {
+  position: absolute;
+  inset: -24px;
+  z-index: 5;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.board-particle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: #ffd60a;
+  box-shadow:
+    0 0 5px #ffd60a,
+    0 0 9px rgba(255, 214, 10, 0.7);
+  animation: board-particle-out var(--particle-duration) ease-out forwards;
+}
+
+@keyframes board-particle-out {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--particle-dx), var(--particle-dy)) scale(0.25);
+  }
 }
 
 #game-canvas {
@@ -314,13 +409,7 @@ canvas {
 }
 
 .multiplier-fill {
-  background: repeating-linear-gradient(
-    90deg,
-    #ffd60a 0px,
-    #ffd60a 8px,
-    #ff7b00 8px,
-    #ff7b00 16px
-  );
+  background: var(--combo-progress-gradient);
 }
 
 .score-history {

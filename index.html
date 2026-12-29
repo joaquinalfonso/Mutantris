@@ -15,12 +15,18 @@
   <body>
     <main class="layout">
       <section class="side-panel">
+        <div class="card program-card">
+          <strong id="program-name" class="program-name"></strong>
+          <span id="program-author" class="program-author"></span>
+          <span id="program-version" class="program-version"></span>
+        </div>
+
         <div class="card stats">
           <div class="stat"><span>POINTS</span><strong id="score">0</strong></div>
           <div class="stat"><span>RECORD</span><strong id="high-score">0</strong></div>
           <div class="stat"><span>LINES</span><strong id="lines">0</strong></div>
           <div class="stat"><span>LEVEL</span><strong id="level">1</strong></div>
-          <div class="stat"><span>COMBO</span><strong id="combo">0</strong></div>
+          <!-- <div class="stat"><span>COMBO</span><strong id="combo">0</strong></div> -->
         </div>
 
         <div id="multiplier-card" class="card multiplier-card">
@@ -57,8 +63,8 @@
           </div>
         </section>
         <div class="touch-controls" aria-label="Controles táctiles">
-          <button type="button" data-action="left" aria-label="Mover izquierda">←</button>
           <button type="button" data-action="rotate" aria-label="Rotar">↻</button>
+          <button type="button" data-action="left" aria-label="Mover izquierda">←</button>
           <button type="button" data-action="right" aria-label="Mover derecha">→</button>
           <button type="button" data-action="pause" aria-label="Pausar">Pause</button>
           <button type="button" data-action="hard-drop" aria-label="Caída instantánea">DROP</button>

@@ -12,12 +12,19 @@ document.title = productName;
 
 const boardCanvas = document.getElementById('game-canvas') as HTMLCanvasElement;
 const nextCanvas = document.getElementById('next-canvas') as HTMLCanvasElement;
+const boardWrapEl = document.querySelector<HTMLElement>('.board-wrap')!;
+const boardParticleLayerEl = document.createElement('div');
+boardParticleLayerEl.className = 'board-particle-layer';
+boardWrapEl.append(boardParticleLayerEl);
+const programNameEl = document.getElementById('program-name')!;
+const programAuthorEl = document.getElementById('program-author')!;
+const programVersionEl = document.getElementById('program-version')!;
 
 const scoreEl = document.getElementById('score')!;
 const highScoreEl = document.getElementById('high-score')!;
 const linesEl = document.getElementById('lines')!;
 const levelEl = document.getElementById('level')!;
-const comboEl = document.getElementById('combo')!;
+//const comboEl = document.getElementById('combo')!;
 const multiplierCardEl = document.getElementById('multiplier-card')!;
 const multiplierValueEl = document.getElementById('multiplier-value')!;
 const multiplierBarEl = document.getElementById('multiplier-bar') as HTMLElement;
@@ -38,6 +45,10 @@ const overlayAuthorEl = document.getElementById('overlay-author')!;
 const restartBtn = document.getElementById('restart-btn')!;
 const soundStatusEl = document.getElementById('sound-status')!;
 const recordMessageEl = document.getElementById('record-message')!;
+
+programNameEl.textContent = productName;
+programAuthorEl.textContent = productMetadata.author;
+programVersionEl.textContent = `Version ${productMetadata.version}`;
 
 overlayTitleEl.textContent = productName;
 overlayDescriptionEl.textContent = productMetadata.description;
@@ -251,11 +262,12 @@ function syncHud(): void {
   }
   linesEl.textContent = String(s.lines);
   levelEl.textContent = String(s.level);
-  comboEl.textContent = String(s.combo);
+  //comboEl.textContent = String(s.combo);
 
   const mult = engine.getScoreMultiplier();
   multiplierValueEl.textContent = `×${mult}`;
   multiplierCardEl.classList.toggle('active', mult > 1);
+  boardWrapEl.classList.toggle('multiplier-active', mult >= 2);
   if (mult > 1) {
     const secs = (s.multiplierTimerMs / 1000).toFixed(1);
     multiplierBarEl.style.width = `${Math.min(100, (s.multiplierTimerMs / 20000) * 100)}%`;
@@ -323,6 +335,72 @@ function syncHud(): void {
 }
 
 let lastTime = performance.now();
+let boardParticleInterval: number | null = null;
+let boardParticleMultiplier = 1;
+
+function spawnBoardParticle(): void {
+  const wrapRect = boardWrapEl.getBoundingClientRect();
+  const layerRect = boardParticleLayerEl.getBoundingClientRect();
+  const edge = Math.floor(Math.random() * 4);
+  const spread = Math.random();
+  let x = 0;
+  let y = 0;
+  let dx = 0;
+  let dy = 0;
+
+  if (edge === 0) {
+    x = wrapRect.left - layerRect.left + spread * wrapRect.width;
+    y = wrapRect.top - layerRect.top + 2;
+    dx = (Math.random() - 0.5) * 16;
+    dy = -(20 + Math.random() * 30);
+  } else if (edge === 1) {
+    x = wrapRect.right - layerRect.left - 2;
+    y = wrapRect.top - layerRect.top + spread * wrapRect.height;
+    dx = 20 + Math.random() * 30;
+    dy = (Math.random() - 0.5) * 16;
+  } else if (edge === 2) {
+    x = wrapRect.left - layerRect.left + spread * wrapRect.width;
+    y = wrapRect.bottom - layerRect.top - 2;
+    dx = (Math.random() - 0.5) * 16;
+    dy = 20 + Math.random() * 30;
+  } else {
+    x = wrapRect.left - layerRect.left + 2;
+    y = wrapRect.top - layerRect.top + spread * wrapRect.height;
+    dx = -(20 + Math.random() * 30);
+    dy = (Math.random() - 0.5) * 16;
+  }
+
+  const particle = document.createElement('span');
+  particle.className = 'board-particle';
+  particle.style.left = `${x}px`;
+  particle.style.top = `${y}px`;
+  particle.style.setProperty('--particle-dx', `${dx}px`);
+  particle.style.setProperty('--particle-dy', `${dy}px`);
+  particle.style.setProperty(
+    '--particle-duration',
+    `${550 + Math.random() * 450}ms`
+  );
+  particle.addEventListener('animationend', () => particle.remove(), {
+    once: true,
+  });
+  boardParticleLayerEl.append(particle);
+}
+
+function syncBoardParticleEffects(multiplier: number): void {
+  const active = multiplier >= 2;
+  boardParticleMultiplier = active ? multiplier : 1;
+  if (active && boardParticleInterval === null) {
+    boardParticleInterval = window.setInterval(() => {
+      const particleCount = 2 ** (boardParticleMultiplier - 2);
+      for (let i = 0; i < particleCount; i += 1) {
+        spawnBoardParticle();
+      }
+    }, 90);
+  } else if (!active && boardParticleInterval !== null) {
+    window.clearInterval(boardParticleInterval);
+    boardParticleInterval = null;
+  }
+}
 
 function loop(now: number): void {
   const dt = now - lastTime;
@@ -333,6 +411,7 @@ function loop(now: number): void {
   }
   renderer.render(engine.state, dt);
   syncHud();
+  syncBoardParticleEffects(engine.getScoreMultiplier());
 
   requestAnimationFrame(loop);
 }
