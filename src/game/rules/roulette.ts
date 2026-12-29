@@ -120,7 +120,7 @@ export function createPieceWithMechanic(
     const instances = buildMultiInstances(def, 2, rules);
     return {
       id: def.id,
-      color: def.color,
+      color: '#ffd60a',
       position: { x: 0, y: baseY },
       instances,
       mechanic,
@@ -134,14 +134,15 @@ export function createPieceWithMechanic(
     blocks: def.blocks.map((b) => ({ ...b })),
   };
 
-  const isWhite =
-    mechanic === 'time_mutant' ||
-    mechanic === 'move_mutant' ||
-    mechanic === 'detachment';
+  const isMutant =
+    mechanic === 'time_mutant' || mechanic === 'move_mutant';
+  const isWhite = isMutant || mechanic === 'detachment';
+  const mechanicColor =
+    mechanic === 'fast_fall_2x' ? '#ffd60a' : def.color;
 
   return {
     id: def.id,
-    color: isWhite ? '#ffffff' : def.color,
+    color: isWhite ? '#ffd60a' : mechanicColor,
     position: { x: baseX, y: baseY },
     instances: [singleInstance],
     mechanic,
@@ -247,7 +248,7 @@ export function tryMutateActivePiece(
       return {
         ...piece,
         id: nextDef.id,
-        color: isMutant ? '#ffffff' : nextDef.color,
+        color: isMutant ? '#ffd60a' : nextDef.color,
         position: {
           x: piece.position.x + dx,
           y: piece.position.y,

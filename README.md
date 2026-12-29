@@ -4,7 +4,7 @@ You can try it here https://joaquinalfonso.github.io/Mutantris/
 
 Base project with context files prepared for AI-assisted development and the **Mechanics Roulette** system:
 
-![Mutantris screenshot with multipiece](./docs/screenshots/mutantris-multipiece.png)
+![Mutantris screenshot with multipiece](./docs/screenshots/mutantris-multipiece-0-3-0.png)
 
 - **Mechanics Roulette**: Activates when at least one line is completed and spins for **5 seconds**, determining which special mechanic will be applied to the next piece to appear.
 - **4 Roulette states**:

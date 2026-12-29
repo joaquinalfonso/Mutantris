@@ -345,16 +345,19 @@ export class CanvasRenderer {
     if (!def) return;
 
     if (mechanic === 'multi_2') {
-      this.drawMiniPiece(ctx, id, cx - multiSpread, cy, 1, multiSize);
-      this.drawMiniPiece(ctx, id, cx + multiSpread, cy, 1, multiSize);
+      this.drawMiniPiece(ctx, id, cx - multiSpread, cy, 1, multiSize, '#ffd60a');
+      this.drawMiniPiece(ctx, id, cx + multiSpread, cy, 1, multiSize, '#ffd60a');
       return;
     }
 
-    const isWhite =
-      mechanic === 'time_mutant' ||
-      mechanic === 'move_mutant' ||
-      mechanic === 'detachment';
-    const overrideColor = isWhite ? '#ffffff' : undefined;
+    const isMutant =
+      mechanic === 'time_mutant' || mechanic === 'move_mutant';
+    const overrideColor =
+      isMutant || mechanic === 'detachment'
+        ? '#ffd60a'
+        : mechanic === 'fast_fall_2x'
+          ? '#ffd60a'
+          : undefined;
 
     this.drawMiniPiece(
       ctx,

@@ -7,7 +7,7 @@
     "softDropGravityMs": 100,
     "lockDelayMs": 500,
     "maxLockResets": 12,
-    "rouletteDurationMs": 5000,
+    "rouletteDurationMs": 3000,
     "timeMutationIntervalMs": 1000,
     "mutationOrder": ["L", "T", "I", "O", "S", "Z", "J"]
   },
@@ -46,7 +46,7 @@
   "pieces": {
     "I": {
       "id": "I",
-      "color": "#00f5d4",
+      "color": "#3c2a85",
       "blocks": [
         { "x": -1, "y": 0 },
         { "x": 0, "y": 0 },
@@ -56,7 +56,7 @@
     },
     "O": {
       "id": "O",
-      "color": "#ffd60a",
+      "color": "#3c2a85",
       "blocks": [
         { "x": 0, "y": 0 },
         { "x": 1, "y": 0 },
@@ -66,7 +66,7 @@
     },
     "T": {
       "id": "T",
-      "color": "#c77dff",
+      "color": "#3c2a85",
       "blocks": [
         { "x": -1, "y": 0 },
         { "x": 0, "y": 0 },
@@ -76,7 +76,7 @@
     },
     "S": {
       "id": "S",
-      "color": "#38ef7d",
+      "color": "#3c2a85",
       "blocks": [
         { "x": -1, "y": 0 },
         { "x": 0, "y": 0 },
@@ -86,7 +86,7 @@
     },
     "Z": {
       "id": "Z",
-      "color": "#ff2a85",
+      "color": "#3c2a85",
       "blocks": [
         { "x": -1, "y": -1 },
         { "x": 0, "y": -1 },
@@ -96,7 +96,7 @@
     },
     "J": {
       "id": "J",
-      "color": "#3a86ff",
+      "color": "#3c2a85",
       "blocks": [
         { "x": -1, "y": -1 },
         { "x": -1, "y": 0 },
@@ -106,7 +106,7 @@
     },
     "L": {
       "id": "L",
-      "color": "#ff7b00",
+      "color": "#3c2a85",
       "blocks": [
         { "x": 1, "y": -1 },
         { "x": -1, "y": 0 },
