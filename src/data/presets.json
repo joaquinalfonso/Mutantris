@@ -7,7 +7,7 @@
     "softDropGravityMs": 100,
     "lockDelayMs": 500,
     "maxLockResets": 12,
-    "rouletteDurationMs": 3000,
+    "rouletteDurationMs": 5000,
     "timeMutationIntervalMs": 1000,
     "mutationOrder": ["L", "T", "I", "O", "S", "Z", "J"]
   },
