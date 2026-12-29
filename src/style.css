@@ -137,6 +137,7 @@ body {
   font-size: 10px;
   touch-action: none;
   border-radius: 8px;
+  cursor: pointer;
 }
 
 .touch-controls button:active {
@@ -247,6 +248,7 @@ canvas {
   font-size: 9px;
   cursor: pointer;
   box-shadow: 4px 4px 0 #000000;
+  border-radius: 8px;
 }
 
 .overlay button:hover {

@@ -111,6 +111,9 @@ engine.onEvent((ev) => {
 });
 
 function dispatchGameCommand(cmd: GameCommand): void {
+  if (!gameStarted && cmd.type !== 'RESTART') {
+    return;
+  }
   sfx.unlock();
   if (cmd.type === 'RESTART' && !gameStarted) {
     startGame();
@@ -126,6 +129,9 @@ function dispatchGameCommand(cmd: GameCommand): void {
 }
 
 function toggleMute(): void {
+  if (!gameStarted) {
+    return;
+  }
     sfx.toggleMute();
     try {
       localStorage.setItem(muteKey, String(sfx.isMuted()));
