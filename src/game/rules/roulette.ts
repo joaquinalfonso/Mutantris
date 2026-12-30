@@ -13,6 +13,7 @@ import {
 } from '../../types/game';
 import {
   isValidPosition,
+  normalizeRotation,
   rotateBlocksTimes,
 } from '../board';
 
@@ -109,8 +110,9 @@ export function updateRoulette(
   return null;
 }
 
-function randomRotation(): RotationState {
-  return Math.floor(Math.random() * 4) as RotationState;
+function randomRotation(id: TetrominoId): RotationState {
+  const cycleLength = id === 'I' || id === 'S' || id === 'Z' ? 2 : 4;
+  return Math.floor(Math.random() * cycleLength) as RotationState;
 }
 
 /**
@@ -166,7 +168,7 @@ function buildMultiInstances(
   const candidates: PieceInstance[] = [];
 
   for (let i = 0; i < count; i++) {
-    const rot: RotationState = def.id === 'O' ? 0 : randomRotation();
+    const rot: RotationState = def.id === 'O' ? 0 : randomRotation(def.id);
     const blocks = rotateBlocksTimes(def.blocks, rot);
     candidates.push({
       offset: { x: 0, y: 0 },
@@ -235,7 +237,7 @@ export function tryMutateActivePiece(
   if (!nextDef) return null;
 
   const nextInstances: PieceInstance[] = piece.instances.map((inst) => {
-    const rot: RotationState = inst.rotation;
+    const rot = normalizeRotation(inst.rotation, nextDef.id);
     const blocks =
       nextDef.id === 'O'
         ? nextDef.blocks.map((b) => ({ ...b }))

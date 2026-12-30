@@ -1,3 +1,4 @@
+import presets from '../data/presets.json';
 import {
   ActivePiece,
   BoardGrid,
@@ -5,8 +6,12 @@ import {
   Coord,
   GameEvent,
   PieceInstance,
+  PieceDefinition,
   RotationState,
+  TetrominoId,
 } from '../types/game';
+
+const PIECE_DEFS = presets.pieces as Record<TetrominoId, PieceDefinition>;
 
 export function createEmptyCell(): Cell {
   return {
@@ -108,6 +113,29 @@ export function rotateBlocksTimes(blocks: Coord[], times: RotationState): Coord[
   return out;
 }
 
+export function getRotationCycleLength(id: TetrominoId): 1 | 2 | 4 {
+  if (id === 'O') return 1;
+  if (id === 'I' || id === 'S' || id === 'Z') return 2;
+  return 4;
+}
+
+export function normalizeRotation(
+  rotation: RotationState,
+  id: TetrominoId
+): RotationState {
+  return (rotation % getRotationCycleLength(id)) as RotationState;
+}
+
+function getTwoStateBlocks(
+  id: 'I' | 'S' | 'Z',
+  rotation: RotationState
+): Coord[] {
+  const baseBlocks = PIECE_DEFS[id].blocks;
+  return rotation === 0
+    ? baseBlocks.map((block) => ({ ...block }))
+    : rotateBlocks(baseBlocks, 1);
+}
+
 export function tryRotatePiece(
   board: BoardGrid,
   piece: ActivePiece,
@@ -124,12 +152,18 @@ export function tryRotatePiece(
   }
 
   // Rotar cada instancia alrededor de su propio pivote manteniendo fija la separación (offset)
+  const cycleLength = getRotationCycleLength(piece.id);
   const rotatedInstances: PieceInstance[] = piece.instances.map((inst) => {
-    const nextRot = (((inst.rotation + dir) % 4 + 4) % 4) as RotationState;
+    const nextRot = (
+      (inst.rotation + dir + cycleLength) % cycleLength
+    ) as RotationState;
     return {
       ...inst,
       rotation: nextRot,
-      blocks: rotateBlocks(inst.blocks, dir),
+      blocks:
+        piece.id === 'I' || piece.id === 'S' || piece.id === 'Z'
+          ? getTwoStateBlocks(piece.id, nextRot)
+          : rotateBlocks(inst.blocks, dir),
     };
   });
 
