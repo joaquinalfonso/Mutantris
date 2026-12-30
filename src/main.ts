@@ -1,6 +1,9 @@
 import { SoundEffects } from './audio/soundEffects';
 import { MutantrisModEngine } from './game/engine';
-import { ROULETTE_CATALOG } from './game/rules/roulette';
+import {
+  getMechanicColor,
+  ROULETTE_CATALOG,
+} from './game/rules/roulette';
 import { bindKeyboardInput } from './input/keyboard';
 import { CanvasRenderer } from './render/canvasRenderer';
 import { GameCommand } from './types/game';
@@ -298,6 +301,8 @@ function syncHud(): void {
     rouletteBoxEl.classList.add('spinning');
     const currentSpinMeta = ROULETTE_CATALOG[r.displayedIndex];
     rouletteIconEl.textContent = currentSpinMeta.icon;
+    rouletteIconEl.style.color =
+      getMechanicColor(currentSpinMeta.id) ?? '#ffd60a';
     const progress =
       ((r.durationMs - r.remainingMs) / Math.max(1, r.durationMs)) * 100;
     rouletteBarEl.style.width = `${Math.min(100, Math.max(0, progress))}%`;
@@ -337,10 +342,19 @@ function syncHud(): void {
 let lastTime = performance.now();
 let boardParticleInterval: number | null = null;
 let boardParticleMultiplier = 1;
+let boardParticleColor = '#ffd60a';
+let activeBoardParticles = 0;
+const maxActiveBoardParticles = 1000;
+const maxBoardParticlesPerCycle = 256;
 
-function spawnBoardParticle(): void {
-  const wrapRect = boardWrapEl.getBoundingClientRect();
-  const layerRect = boardParticleLayerEl.getBoundingClientRect();
+function spawnBoardParticle(
+  wrapRect: DOMRect,
+  layerRect: DOMRect,
+  fragment: DocumentFragment
+): void {
+  if (activeBoardParticles >= maxActiveBoardParticles) {
+    return;
+  }
   const edge = Math.floor(Math.random() * 4);
   const spread = Math.random();
   let x = 0;
@@ -376,25 +390,45 @@ function spawnBoardParticle(): void {
   particle.style.top = `${y}px`;
   particle.style.setProperty('--particle-dx', `${dx}px`);
   particle.style.setProperty('--particle-dy', `${dy}px`);
+  particle.style.setProperty('--particle-color', boardParticleColor);
   particle.style.setProperty(
     '--particle-duration',
     `${550 + Math.random() * 450}ms`
   );
-  particle.addEventListener('animationend', () => particle.remove(), {
-    once: true,
-  });
-  boardParticleLayerEl.append(particle);
+  particle.addEventListener(
+    'animationend',
+    () => {
+      particle.remove();
+      activeBoardParticles -= 1;
+    },
+    { once: true }
+  );
+  fragment.append(particle);
+  activeBoardParticles += 1;
 }
 
 function syncBoardParticleEffects(multiplier: number): void {
   const active = multiplier >= 2;
   boardParticleMultiplier = active ? multiplier : 1;
+  boardParticleColor =
+    multiplier === 2 ? '#ffd60a' : multiplier === 3 ? '#ff7b00' : '#ff2a85';
+  boardWrapEl.style.setProperty(
+    '--combo-border-color',
+    boardParticleColor
+  );
   if (active && boardParticleInterval === null) {
     boardParticleInterval = window.setInterval(() => {
-      const particleCount = 2 ** (boardParticleMultiplier - 2);
+      const particleCount = Math.min(
+        2 ** (boardParticleMultiplier - 2),
+        maxBoardParticlesPerCycle
+      );
+      const wrapRect = boardWrapEl.getBoundingClientRect();
+      const layerRect = boardParticleLayerEl.getBoundingClientRect();
+      const fragment = document.createDocumentFragment();
       for (let i = 0; i < particleCount; i += 1) {
-        spawnBoardParticle();
+        spawnBoardParticle(wrapRect, layerRect, fragment);
       }
+      boardParticleLayerEl.append(fragment);
     }, 90);
   } else if (!active && boardParticleInterval !== null) {
     window.clearInterval(boardParticleInterval);

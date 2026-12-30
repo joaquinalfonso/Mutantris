@@ -27,6 +27,17 @@ export function getMechanicMeta(
   return ROULETTE_CATALOG.find((m) => m.id === id) ?? null;
 }
 
+export function getMechanicColor(
+  mechanic: RouletteMechanicId | null
+): string | null {
+  if (mechanic === 'time_mutant') return '#ff3347';
+  if (mechanic === 'move_mutant') return '#39ff14';
+  if (mechanic === 'multi_2') return '#ffd60a';
+  if (mechanic === 'fast_fall_2x') return '#00a8ff';
+  if (mechanic === 'detachment') return '#ffffff';
+  return null;
+}
+
 export function createInitialRouletteState(durationMs: number): RouletteState {
   return {
     spinning: false,
@@ -134,15 +145,11 @@ export function createPieceWithMechanic(
     blocks: def.blocks.map((b) => ({ ...b })),
   };
 
-  const isMutant =
-    mechanic === 'time_mutant' || mechanic === 'move_mutant';
-  const isWhite = isMutant || mechanic === 'detachment';
-  const mechanicColor =
-    mechanic === 'fast_fall_2x' ? '#ffd60a' : def.color;
+  const mechanicColor = getMechanicColor(mechanic);
 
   return {
     id: def.id,
-    color: isWhite ? '#ffd60a' : mechanicColor,
+    color: mechanicColor ?? def.color,
     position: { x: baseX, y: baseY },
     instances: [singleInstance],
     mechanic,
@@ -240,15 +247,14 @@ export function tryMutateActivePiece(
     };
   });
 
-  const isMutant =
-    piece.mechanic === 'time_mutant' || piece.mechanic === 'move_mutant';
+  const mechanicColor = getMechanicColor(piece.mechanic);
   const kicks = [0, -1, 1, -2, 2];
   for (const dx of kicks) {
     if (isValidPosition(board, piece, dx, 0, nextInstances)) {
       return {
         ...piece,
         id: nextDef.id,
-        color: isMutant ? '#ffd60a' : nextDef.color,
+        color: mechanicColor ?? nextDef.color,
         position: {
           x: piece.position.x + dx,
           y: piece.position.y,

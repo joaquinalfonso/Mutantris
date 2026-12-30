@@ -4,7 +4,7 @@ import {
   getInstanceAbsoluteBlocks,
   getInstanceGhostOffsetY,
 } from '../game/board';
-import { getMechanicMeta } from '../game/rules/roulette';
+import { getMechanicColor, getMechanicMeta } from '../game/rules/roulette';
 import {
   GameEvent,
   GameState,
@@ -14,6 +14,11 @@ import {
 } from '../types/game';
 
 const PIECE_DEFS = presets.pieces as Record<TetrominoId, PieceDefinition>;
+
+function getComboBoardColor(state: GameState): string {
+  void state;
+  return '#05030d';
+}
 
 interface LineFlash {
   rows: number[];
@@ -120,7 +125,7 @@ export class CanvasRenderer {
     const cols = state.board[0].length;
     const size = this.cellSize;
 
-    ctx.fillStyle = '#05030d';
+    ctx.fillStyle = getComboBoardColor(state);
     ctx.fillRect(0, 0, cols * size, rows * size);
 
     // Rejilla pixelada retro
@@ -201,13 +206,14 @@ export class CanvasRenderer {
       // Badge flotante pixel art en esquina superior izquierda si la pieza actual tiene mecánica
       const activeMeta = getMechanicMeta(piece.mechanic);
       if (activeMeta) {
+        const mechanicColor = getMechanicColor(piece.mechanic) ?? '#ffd60a';
         ctx.fillStyle = '#0d0821';
-        ctx.strokeStyle = '#ffd60a';
+        ctx.strokeStyle = mechanicColor;
         ctx.lineWidth = 2;
         ctx.fillRect(8, 8, 178, 24);
         ctx.strokeRect(8, 8, 178, 24);
 
-        ctx.fillStyle = '#ffd60a';
+        ctx.fillStyle = mechanicColor;
         ctx.font = '8px "Press Start 2P", monospace';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
@@ -315,14 +321,15 @@ export class CanvasRenderer {
 
       // Mostrar el icono de la mecánica resuelta en la esquina superior derecha del hueco
       if (pendingMeta) {
+        const mechanicColor = getMechanicColor(mech) ?? '#ffd60a';
         const badgeY = index === 0 ? 10 : slot.cy - 34;
         ctx.fillStyle = '#231454';
-        ctx.strokeStyle = '#ffd60a';
+        ctx.strokeStyle = mechanicColor;
         ctx.lineWidth = 2;
         ctx.fillRect(width - 34, badgeY, 26, 20);
         ctx.strokeRect(width - 34, badgeY, 26, 20);
 
-        ctx.fillStyle = '#ffd60a';
+        ctx.fillStyle = mechanicColor;
         ctx.font = 'bold 11px monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -350,14 +357,7 @@ export class CanvasRenderer {
       return;
     }
 
-    const isMutant =
-      mechanic === 'time_mutant' || mechanic === 'move_mutant';
-    const overrideColor =
-      isMutant || mechanic === 'detachment'
-        ? '#ffd60a'
-        : mechanic === 'fast_fall_2x'
-          ? '#ffd60a'
-          : undefined;
+    const overrideColor = getMechanicColor(mechanic) ?? undefined;
 
     this.drawMiniPiece(
       ctx,
@@ -366,8 +366,7 @@ export class CanvasRenderer {
       cy,
       1,
       size,
-      overrideColor,
-      mechanic === 'fast_fall_2x' ? '#fbbf24' : undefined
+      overrideColor
     );
   }
 

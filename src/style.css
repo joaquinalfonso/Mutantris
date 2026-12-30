@@ -145,35 +145,8 @@ body {
 }
 
 .board-wrap.multiplier-active {
-  border-color: transparent;
+  border-color: var(--combo-border-color, #ffd60a);
   background: #05030d;
-}
-
-.board-wrap.multiplier-active::before {
-  content: '';
-  position: absolute;
-  inset: -4px;
-  z-index: 1;
-  pointer-events: none;
-  background:
-    var(--combo-progress-gradient) top left / 100% 4px no-repeat,
-    repeating-linear-gradient(
-        180deg,
-        #ffd60a 0px,
-        #ffd60a 8px,
-        #ff7b00 8px,
-        #ff7b00 16px
-      )
-      top right / 4px 100% no-repeat,
-    var(--combo-progress-gradient) bottom left / 100% 4px no-repeat,
-    repeating-linear-gradient(
-        180deg,
-        #ffd60a 0px,
-        #ffd60a 8px,
-        #ff7b00 8px,
-        #ff7b00 16px
-      )
-      top left / 4px 100% no-repeat;
 }
 
 .board-particle-layer {
@@ -182,27 +155,34 @@ body {
   z-index: 5;
   overflow: visible;
   pointer-events: none;
+  contain: layout style;
 }
 
 .board-particle {
   position: absolute;
   width: 4px;
   height: 4px;
-  background: #ffd60a;
+  background: var(--particle-color, #ffd60a);
   box-shadow:
-    0 0 5px #ffd60a,
-    0 0 9px rgba(255, 214, 10, 0.7);
+    0 0 5px var(--particle-color, #ffd60a),
+    0 0 9px var(--particle-color, #ffd60a);
   animation: board-particle-out var(--particle-duration) ease-out forwards;
+  will-change: transform, opacity;
 }
 
 @keyframes board-particle-out {
   0% {
     opacity: 1;
-    transform: translate(0, 0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
   100% {
     opacity: 0;
-    transform: translate(var(--particle-dx), var(--particle-dy)) scale(0.25);
+    transform: translate3d(
+        var(--particle-dx),
+        var(--particle-dy),
+        0
+      )
+      scale(0.25);
   }
 }
 
@@ -246,6 +226,7 @@ body {
 }
 
 .touch-controls [data-action='rotate'] {
+  grid-column: span 2;
   font-size: 20px;
 }
 
@@ -258,12 +239,19 @@ body {
   font-size: 10px;
 }
 
+.touch-controls [data-action='down'] {
+  grid-column: span 2;
+}
+
+
 .touch-controls [data-action='mute'] {
+  grid-column: span 2;
   color: #ffd60a;
   background: #000;
 }
 
 .touch-controls [data-action='pause'] {
+  grid-column: span 2;
   color: #ffd60a;
   background: #000;
 }
@@ -510,6 +498,31 @@ canvas {
 
 .legend strong {
   color: #ffd60a;
+}
+
+.legend .mechanic-time strong,
+.legend .mechanic-time .ico {
+  color: #ff3347;
+}
+
+.legend .mechanic-movement strong,
+.legend .mechanic-movement .ico {
+  color: #39ff14;
+}
+
+.legend .mechanic-multi strong,
+.legend .mechanic-multi .ico {
+  color: #ffd60a;
+}
+
+.legend .mechanic-fall strong,
+.legend .mechanic-fall .ico {
+  color: #00a8ff;
+}
+
+.legend .mechanic-detachment strong,
+.legend .mechanic-detachment .ico {
+  color: #ffffff;
 }
 
 .ico {

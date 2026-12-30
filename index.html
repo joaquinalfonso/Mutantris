@@ -46,6 +46,11 @@
             <li class="muted">No completed lines</li>
           </ul>
         </div>
+
+        <div class="touch-controls" aria-label="Controles táctiles">
+          <button type="button" data-action="pause" aria-label="Pausar">Pause</button>
+          <button type="button" data-action="mute" aria-label="Silenciar">Mute</button>
+        </div>
       </section>
 
       <div class="game-column">
@@ -63,13 +68,11 @@
           </div>
         </section>
         <div class="touch-controls" aria-label="Controles táctiles">
-          <button type="button" data-action="rotate" aria-label="Rotar">↻</button>
           <button type="button" data-action="left" aria-label="Mover izquierda">←</button>
+          <button type="button" data-action="rotate" aria-label="Rotar">↻</button>
           <button type="button" data-action="right" aria-label="Mover derecha">→</button>
-          <button type="button" data-action="pause" aria-label="Pausar">Pause</button>
           <button type="button" data-action="hard-drop" aria-label="Caída instantánea">DROP</button>
           <button type="button" data-action="down" aria-label="Caída suave">↓</button>
-          <button type="button" data-action="mute" aria-label="Silenciar">Mute</button>
         </div>
       </div>
 
@@ -92,11 +95,11 @@
         <div class="card legend">
           <h2>SPECIALS</h2>
           <ul>
-            <li><span class="ico">⏱</span> <strong>Time-based mutant:</strong> Changes every second</li>
-            <li><span class="ico">⇄</span> <strong>Movement-based mutant:</strong> Changes at move/rotate</li>
-            <li><span class="ico">×2</span> <strong>Multi-piece ×2:</strong> 2 synchronized pieces</li>
-            <li><span class="ico">VV</span> <strong>Fall ×2:</strong> Double speed</li>
-            <li><span class="ico">¤</span> <strong>Detachment:</strong> Blocks detach and fall independently</li>
+            <li class="mechanic-time"><span class="ico">⏱</span> <strong>Time-based mutant:</strong> Changes every second</li>
+            <li class="mechanic-movement"><span class="ico">⇄</span> <strong>Movement-based mutant:</strong> Changes at move/rotate</li>
+            <li class="mechanic-multi"><span class="ico">×2</span> <strong>Multi-piece ×2:</strong> 2 synchronized pieces</li>
+            <li class="mechanic-fall"><span class="ico">VV</span> <strong>Fall ×2:</strong> Double speed</li>
+            <li class="mechanic-detachment"><span class="ico">¤</span> <strong>Detachment:</strong> Blocks detach and fall independently</li>
           </ul>
           <p class="controls-help">
             ←→ Move · ↑/X/Z Rotate · ↓ Quick Down · Space: Instant Drop · P: Pause · R: Restart · M: <span id="sound-status">Sound</span>
