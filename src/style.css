@@ -557,11 +557,11 @@ canvas {
     order: 1;
   }
 
-  .layout > .side-panel:first-of-type {
+  .layout > .roulette-panel {
     order: 2;
   }
 
-  .layout > .side-panel:last-of-type {
+  .layout > .score-panel {
     order: 3;
   }
 
