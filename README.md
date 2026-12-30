@@ -19,11 +19,100 @@ You can try the game at https://joaquinalfonso.github.io/Mutantris/
 
 ## Scoring system
 
-- Only completed lines award points.
-- Clearing multiple lines awards a higher base score.
-- The current level and active multiplier affect the points earned.
-- The score for each line is multiplied by the current combo.
-- Movement and soft or hard drops no longer award points.
+Only completed lines award points. Moving, soft dropping, and hard dropping do not award points.
+
+The score awarded after a completed line clear is calculated with this formula:
+
+```text
+points earned =
+    base points
+    × current level
+    × active score multiplier
+    × current combo
+```
+
+### Base points
+
+The base points depend on the number of lines cleared by the same piece:
+
+| Lines cleared | Base points |
+| --- | --- |
+| 1 | 100 |
+| 2 | 300 |
+| 3 | 500 |
+| 4 | 800 |
+| 5 or more | 1,000 |
+
+The 5-or-more fallback is included in the code, although a normal tetromino can clear at most four lines in a standard board configuration.
+
+### Level
+
+The current level is a direct multiplier. The level increases every 10 completed lines:
+
+```text
+level = floor(total completed lines / 10) + 1
+```
+
+The new level is applied after the clear that reaches the next 10-line threshold.
+
+### Combo
+
+The combo increases by 1 every time a piece clears one or more lines:
+
+```text
+combo = combo + 1
+```
+
+The combo starts at 0 and is reset to 0 when a piece finishes without clearing any lines. It is therefore a consecutive streak of pieces that clear lines, not a streak of movements or drops.
+
+The combo is multiplied directly into the final score. For example, the first clear has combo 1, the second consecutive clear has combo 2, and the third has combo 3.
+
+### Score multiplier
+
+The score multiplier is separate from the combo. It comes from a modifier streak and is active for 20 seconds.
+
+The multiplier initially becomes ×2 when:
+
+- A piece clears 3 or 4 lines at once.
+- A roulette finishes while another roulette is already queued or pending.
+- A roulette is queued because another roulette is already spinning, while the multiplier is not active.
+
+While the 20-second timer is active, every line clear increases the modifier streak by 1. The active score multiplier becomes the current modifier streak:
+
+```text
+clear 3/4 lines initially → ×2
+next line clear           → ×3
+next line clear           → ×4
+next line clear           → ×5
+```
+
+Every clear counts, including a single-line clear. The 20-second timer is reset to 20 seconds when a piece clears 3 or 4 lines. A 1-line or 2-line clear does not reset the timer.
+
+When the timer reaches zero:
+
+- The modifier streak resets to 0.
+- The score multiplier returns to ×1.
+
+The multiplier and combo are multiplied together in the final formula.
+
+### Example
+
+Suppose:
+
+- Current level: 3
+- Current combo: 2
+- Active score multiplier: ×3
+- The piece clears 2 lines
+
+The score is:
+
+```text
+300 base points
+× 3 current level
+× 3 score multiplier
+× 2 current combo
+= 5,400 points
+```
 
 ## Progression and features
 

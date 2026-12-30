@@ -379,6 +379,20 @@ canvas {
   color: #9d8df1;
 }
 
+.multiplier-readout {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.combo-label {
+  color: #6b5ca5 !important;
+}
+
+.combo-label.active {
+  color: #ffd60a !important;
+}
+
 .multiplier-value {
   font-size: 16px;
   color: #6b5ca5;

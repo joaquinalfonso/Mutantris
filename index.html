@@ -31,8 +31,10 @@
 
         <div id="multiplier-card" class="card multiplier-card">
           <div class="multiplier-row">
-            <span>MULTIPLIER</span>
-            <strong id="multiplier-value" class="multiplier-value">×1</strong>
+            <span id="combo-label" class="combo-label">COMBO 0</span>
+            <div class="multiplier-readout">
+              <strong id="multiplier-value" class="multiplier-value">×1</strong>
+            </div>
           </div>
           <div class="meter-bg small-meter">
             <div id="multiplier-bar" class="meter-fill multiplier-fill"></div>
@@ -77,6 +79,13 @@
       </div>
 
       <section class="side-panel roulette-panel">
+        
+
+        <div class="card">
+          <h2>NEXT</h2>
+          <canvas id="next-canvas" width="120" height="270"></canvas>
+        </div>
+
         <div class="card roulette-card">
           <h2>SPECIALS ROULETTE<span id="roulette-queue" class="key hidden">+0</span></h2>
           <div id="roulette-box" class="roulette-box hidden">
@@ -85,11 +94,6 @@
           <div id="roulette-meter" class="meter-bg small-meter hidden">
             <div id="roulette-bar" class="meter-fill roulette-fill"></div>
           </div>
-        </div>
-
-        <div class="card">
-          <h2>NEXT</h2>
-          <canvas id="next-canvas" width="120" height="270"></canvas>
         </div>
 
         <div class="card legend">

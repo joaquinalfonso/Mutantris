@@ -27,7 +27,7 @@ const scoreEl = document.getElementById('score')!;
 const highScoreEl = document.getElementById('high-score')!;
 const linesEl = document.getElementById('lines')!;
 const levelEl = document.getElementById('level')!;
-//const comboEl = document.getElementById('combo')!;
+const comboLabelEl = document.getElementById('combo-label')!;
 const multiplierCardEl = document.getElementById('multiplier-card')!;
 const multiplierValueEl = document.getElementById('multiplier-value')!;
 const multiplierBarEl = document.getElementById('multiplier-bar') as HTMLElement;
@@ -265,7 +265,8 @@ function syncHud(): void {
   }
   linesEl.textContent = String(s.lines);
   levelEl.textContent = String(s.level);
-  //comboEl.textContent = String(s.combo);
+  comboLabelEl.textContent = `COMBO ${s.combo}`;
+  comboLabelEl.classList.toggle('active', s.combo > 0);
 
   const mult = engine.getScoreMultiplier();
   multiplierValueEl.textContent = `×${mult}`;
