@@ -295,6 +295,72 @@ canvas {
   display: none;
 }
 
+.overlay.start-view {
+  background: rgba(5, 3, 13, 0.9);
+}
+
+.overlay.start-view #overlay-title {
+  font-size: 24px;
+  color: #ff2a85;
+}
+
+.overlay.start-view #overlay-sub {
+  font-size: 9px;
+  color: #ffd60a;
+}
+
+.overlay.start-view button {
+  background: #ff2a85;
+  border-color: #ffffff;
+}
+
+.overlay.gameover-view {
+}
+
+.overlay.gameover-view #overlay-title {
+  font-size: 36px;
+  color: #ff2a85;
+  text-shadow: 4px 4px 0 #05030d;
+}
+
+.overlay.gameover-view #overlay-description,
+.overlay.gameover-view #overlay-sub {
+}
+
+.overlay.gameover-view #overlay-sub {
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+.overlay.gameover-view button {
+  color: #ffffff;
+  border-color: #ffffff;
+}
+
+.overlay.gameover-view button:hover {
+  background: #ffd60a;
+  color: #05030d;
+  border-color: #ffffff;
+}
+
+#overlay-title {
+  font-size: 36px;
+  color: #ff2a85;
+  text-shadow: 3px 3px 0 #000000;
+}
+
+#overlay-sub {
+  font-size: 14px;
+  color: #e2e8f0;
+  margin-bottom: 12px;
+}
+
+#overlay-author {
+  margin-top: 10px;
+  color: #9d8df1;
+}
+
+
 .record-message {
   position: absolute;
   z-index: 3;
@@ -333,7 +399,7 @@ canvas {
 .overlay button:hover {
   background: #ffd60a;
   color: #05030d;
-  border-color: #05030d;
+  border-color: #ffffff;
 }
 
 .meter-bg {

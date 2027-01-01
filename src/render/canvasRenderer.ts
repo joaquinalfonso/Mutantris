@@ -15,6 +15,14 @@ import {
 
 const PIECE_DEFS = presets.pieces as Record<TetrominoId, PieceDefinition>;
 
+function hexToRgba(hex: string, alpha: number): string {
+  const value = Number.parseInt(hex.slice(1), 16);
+  const red = (value >> 16) & 255;
+  const green = (value >> 8) & 255;
+  const blue = value & 255;
+  return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
+}
+
 function getComboBoardColor(state: GameState): string {
   void state;
   return '#05030d';
@@ -166,7 +174,13 @@ export class CanvasRenderer {
         );
         for (const gc of ghostCells) {
           if (gc.y >= 0) {
-            ctx.strokeStyle = 'rgba(226, 232, 240, 0.28)';
+            ctx.strokeStyle =
+              piece.mechanic !== null
+                ? hexToRgba(
+                    piece.color,
+                    piece.mechanic === 'detachment' ? 0.62 : 0.24
+                  )
+                : 'rgba(226, 232, 240, 0.28)';
             ctx.lineWidth = 1.5;
             ctx.strokeRect(
               gc.x * size + 2,

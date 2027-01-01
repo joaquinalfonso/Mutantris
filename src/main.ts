@@ -316,6 +316,8 @@ function syncHud(): void {
 
   if (!gameStarted) {
     overlayEl.classList.remove('hidden');
+    overlayEl.classList.remove('gameover-view', 'pause-view');
+    overlayEl.classList.add('start-view');
     overlayTitleEl.textContent = productName;
     overlayDescriptionEl.textContent = productMetadata.description;
     overlaySubEl.textContent = `Version ${productMetadata.version}`;
@@ -323,6 +325,8 @@ function syncHud(): void {
     restartBtn.textContent = 'Start Game (R)';
   } else if (s.status === 'paused') {
     overlayEl.classList.remove('hidden');
+    overlayEl.classList.remove('start-view', 'gameover-view');
+    overlayEl.classList.add('pause-view');
     overlayTitleEl.textContent = 'PAUSE';
     overlayDescriptionEl.textContent = '';
     overlaySubEl.textContent = 'Press P to continue';
@@ -330,6 +334,8 @@ function syncHud(): void {
     restartBtn.textContent = 'New Game (R)';
   } else if (s.status === 'gameover') {
     overlayEl.classList.remove('hidden');
+    overlayEl.classList.remove('start-view', 'pause-view');
+    overlayEl.classList.add('gameover-view');
     overlayTitleEl.textContent = 'GAME OVER';
     overlayDescriptionEl.textContent = '';
     overlaySubEl.textContent = `Final Score: ${s.score}`;
@@ -337,6 +343,7 @@ function syncHud(): void {
     restartBtn.textContent = 'New Game (R)';
   } else {
     overlayEl.classList.add('hidden');
+    overlayEl.classList.remove('start-view', 'gameover-view', 'pause-view');
   }
 }
 
