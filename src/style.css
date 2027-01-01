@@ -78,10 +78,10 @@ body {
   text-align: center;
 }
 
-.program-name {
-  font-size: 14px;
-  color: #ff2a85;
-  text-shadow: 2px 2px 0 #000000;
+.program-logo {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .program-author,
@@ -97,6 +97,63 @@ body {
 .roulette-card {
   height: 144px;
   overflow: hidden;
+}
+
+.inline-roulette {
+  min-width: 0;
+}
+
+.inline-roulette h2 {
+  margin-bottom: 8px;
+}
+
+.inline-roulette .roulette-box {
+  width: 100%;
+}
+
+.multiplier-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  align-items: start;
+}
+
+.multiplier-left {
+  min-width: 0;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+}
+
+.multiplier-left h2 {
+  margin-bottom: 8px;
+}
+
+.combo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+.multi-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.multi-row span {
+  font-size: 8px;
+  letter-spacing: 0.06em;
+  color: #9d8df1;
+}
+
+.multiplier-left .small-meter {
+  margin-top: 0;
+  align-self: end;
 }
 
 .hidden {
@@ -202,9 +259,9 @@ body {
 }
 
 .touch-controls button {
-  min-height: 52px;
-  background: #231454;
-  color: #ffffff;
+  min-height: 50px;
+  color: #ffd60a;
+  background: #000;
   border: 3px solid #00f5d4;
   border-radius: 0;
   box-shadow: 3px 3px 0 #000000;
@@ -256,6 +313,13 @@ body {
   background: #000;
 }
 
+.touch-controls [data-action='reset'],
+.touch-controls [data-action='info'] {
+  grid-column: span 2;
+  color: #ffd60a;
+  background: #000;
+}
+
 canvas {
   display: block;
   image-rendering: pixelated;
@@ -295,8 +359,101 @@ canvas {
   display: none;
 }
 
+.overlay.info-view {
+  background: rgba(5, 3, 13, 0.97);
+}
+
+.info-panel {
+  width: min(100%, 270px);
+  max-height: 430px;
+  overflow-y: auto;
+  text-align: left;
+  padding: 12px;
+  border: 3px solid #00f5d4;
+  background: #0d0821;
+  box-shadow: 4px 4px 0 #000000;
+}
+
+.info-panel[hidden] {
+  display: none;
+}
+
+.info-panel h2 {
+  font-size: 9px;
+  color: #ffd60a;
+  margin: 10px 0 7px;
+}
+
+.info-panel h2:first-child {
+  margin-top: 0;
+}
+
+.info-panel ul {
+  list-style: none;
+  font-size: 7px;
+  line-height: 1.7;
+  color: #dbe4ff;
+}
+
+.info-panel strong {
+  color: #00f5d4;
+}
+
+.info-specials li {
+  margin-bottom: 6px;
+}
+
+.info-ico {
+  display: inline-block;
+  width: 18px;
+  text-align: center;
+}
+
+.info-panel .mechanic-time strong,
+.info-panel .mechanic-time .info-ico {
+  color: #ff3347;
+}
+
+.info-panel .mechanic-movement strong,
+.info-panel .mechanic-movement .info-ico {
+  color: #39ff14;
+}
+
+.info-panel .mechanic-multi strong,
+.info-panel .mechanic-multi .info-ico {
+  color: #ffd60a;
+}
+
+.info-panel .mechanic-fall strong,
+.info-panel .mechanic-fall .info-ico {
+  color: #00a8ff;
+}
+
+.info-panel .mechanic-detachment strong,
+.info-panel .mechanic-detachment .info-ico {
+  color: #ffffff;
+}
+
+.info-panel p {
+  font-size: 7px;
+  line-height: 1.7;
+  color: #dbe4ff;
+  margin-bottom: 8px;
+}
+
 .overlay.start-view {
   background: rgba(5, 3, 13, 0.9);
+}
+
+.start-logo {
+  display: block;
+  width: min(100%, 280px);
+  height: auto;
+  margin-bottom: 8px;
+}
+
+.start-logo.hidden {
+  display: none;
 }
 
 .overlay.start-view #overlay-title {
@@ -440,7 +597,7 @@ canvas {
 }
 
 .multiplier-row span {
-  font-size: 8px;
+  font-size: 14px;
   letter-spacing: 0.06em;
   color: #9d8df1;
 }
@@ -452,11 +609,23 @@ canvas {
 }
 
 .combo-label {
-  color: #6b5ca5 !important;
+  font-size: 8px;
+  letter-spacing: 0.06em;
+  color: #9d8df1 !important;
 }
 
 .combo-label.active {
   color: #ffd60a !important;
+}
+
+.combo-value {
+  font-size: 16px;
+  color: #6b5ca5;
+  text-shadow: 2px 2px 0 #000000;
+}
+
+.combo-value.active {
+  color: #ffd60a;
 }
 
 .multiplier-value {
@@ -555,8 +724,6 @@ canvas {
   width: 54px;
   height: 54px;
   border-radius: 0;
-  background: #140c33;
-  border: 2px solid #3c2a85;
   display: flex;
   align-items: center;
   justify-content: center;

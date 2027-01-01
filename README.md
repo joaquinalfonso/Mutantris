@@ -1,4 +1,4 @@
-# Mutantris — Mutant Block Game
+![Mutantris screenshot with multipiece](./public/mutantris-logo.png)
 
 Mutantris is a tribute to the classic falling-block puzzle game. It keeps the familiar idea of placing tetrominoes, organizing the board, and preventing pieces from reaching the top, while adding mechanics inspired by modern games and randomized variant systems.
 
@@ -6,7 +6,7 @@ Every time a line is completed, a mechanics roulette may activate and modify the
 
 You can try the game at https://joaquinalfonso.github.io/Mutantris/
 
-![Mutantris screenshot with multipiece](./docs/screenshots/mutantris-multipiece-0.4.1.png)
+![Mutantris screenshot with multipiece](./docs/screenshots/mutantris-multipiece-0.5.0.png)
 
 ## Game mechanics
 

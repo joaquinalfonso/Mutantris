@@ -19,7 +19,7 @@ const boardWrapEl = document.querySelector<HTMLElement>('.board-wrap')!;
 const boardParticleLayerEl = document.createElement('div');
 boardParticleLayerEl.className = 'board-particle-layer';
 boardWrapEl.append(boardParticleLayerEl);
-const programNameEl = document.getElementById('program-name')!;
+const programLogoEl = document.getElementById('program-logo') as HTMLImageElement;
 const programAuthorEl = document.getElementById('program-author')!;
 const programVersionEl = document.getElementById('program-version')!;
 
@@ -28,32 +28,34 @@ const highScoreEl = document.getElementById('high-score')!;
 const linesEl = document.getElementById('lines')!;
 const levelEl = document.getElementById('level')!;
 const comboLabelEl = document.getElementById('combo-label')!;
+const comboValueEl = document.getElementById('combo-value')!;
 const multiplierCardEl = document.getElementById('multiplier-card')!;
 const multiplierValueEl = document.getElementById('multiplier-value')!;
 const multiplierBarEl = document.getElementById('multiplier-bar') as HTMLElement;
-const multiplierSubEl = document.getElementById('multiplier-sub')!;
-const scoreHistoryEl = document.getElementById('score-history')!;
 
 const rouletteBoxEl = document.getElementById('roulette-box')!;
 const rouletteIconEl = document.getElementById('roulette-icon')!;
-const rouletteMeterEl = document.getElementById('roulette-meter')!;
 const rouletteBarEl = document.getElementById('roulette-bar') as HTMLElement;
-const rouletteQueueEl = document.getElementById('roulette-queue')!;
+const rouletteTitleEl = document.getElementById('roulette-title')!;
 
 const overlayEl = document.getElementById('overlay')!;
+const startLogoEl = document.getElementById('start-logo') as HTMLImageElement;
 const overlayTitleEl = document.getElementById('overlay-title')!;
 const overlayDescriptionEl = document.getElementById('overlay-description')!;
 const overlaySubEl = document.getElementById('overlay-sub')!;
 const overlayAuthorEl = document.getElementById('overlay-author')!;
+const infoPanelEl = document.getElementById('info-panel')!;
 const restartBtn = document.getElementById('restart-btn')!;
 const soundStatusEl = document.getElementById('sound-status')!;
 const recordMessageEl = document.getElementById('record-message')!;
 
-programNameEl.textContent = productName;
+programLogoEl.alt = productName;
 programAuthorEl.textContent = productMetadata.author;
 programVersionEl.textContent = `Version ${productMetadata.version}`;
 
-overlayTitleEl.textContent = productName;
+startLogoEl.alt = productName;
+startLogoEl.hidden = false;
+overlayTitleEl.hidden = true;
 overlayDescriptionEl.textContent = productMetadata.description;
 overlaySubEl.textContent = `Version ${productMetadata.version}`;
 overlayAuthorEl.textContent = productMetadata.author;
@@ -105,6 +107,8 @@ function syncMuteStatus(): void {
 
 syncMuteStatus();
 let gameStarted = false;
+let infoActive = false;
+let infoPausedGame = false;
 
 function resetRecordSession(): void {
   sessionRecordBaseline = highScore;
@@ -125,9 +129,14 @@ engine.onEvent((ev) => {
 });
 
 function dispatchGameCommand(cmd: GameCommand): void {
+  if (cmd.type === 'RESTART' && infoActive) {
+    infoActive = false;
+    infoPausedGame = false;
+  }
   if (!gameStarted && cmd.type !== 'RESTART') {
     return;
   }
+
   sfx.unlock();
   if (cmd.type === 'RESTART' && !gameStarted) {
     startGame();
@@ -140,6 +149,24 @@ function dispatchGameCommand(cmd: GameCommand): void {
   else if (cmd.type === 'ROTATE') sfx.playRotate();
   else if (cmd.type === 'HARD_DROP') sfx.playHardDrop();
   engine.dispatch(cmd);
+}
+
+function toggleInfo(): void {
+  if (infoActive) {
+    infoActive = false;
+    if (infoPausedGame) {
+      dispatchGameCommand({ type: 'PAUSE_TOGGLE' });
+    }
+    infoPausedGame = false;
+    return;
+  }
+
+  infoActive = true;
+  infoPausedGame =
+    gameStarted && engine.state.status === 'playing';
+  if (infoPausedGame) {
+    dispatchGameCommand({ type: 'PAUSE_TOGGLE' });
+  }
 }
 
 function toggleMute(): void {
@@ -155,7 +182,7 @@ function toggleMute(): void {
     syncMuteStatus();
 }
 
-bindKeyboardInput(dispatchGameCommand, toggleMute);
+bindKeyboardInput(dispatchGameCommand, toggleMute, toggleInfo);
 
 const touchControls = document.querySelectorAll<HTMLButtonElement>(
   '.touch-controls [data-action]'
@@ -205,6 +232,10 @@ touchControls.forEach((button) => {
         dispatchGameCommand({ type: 'PAUSE_TOGGLE' });
       } else if (action === 'mute') {
         toggleMute();
+      } else if (action === 'reset') {
+        dispatchGameCommand({ type: 'RESTART' });
+      } else if (action === 'info') {
+        toggleInfo();
       }
     });
   }
@@ -212,41 +243,15 @@ touchControls.forEach((button) => {
 
 restartBtn.addEventListener('click', () => {
   sfx.unlock();
-  if (!gameStarted) {
+  if (infoActive) {
+    toggleInfo();
+  } else if (!gameStarted) {
     startGame();
   } else {
     engine.dispatch({ type: 'RESTART' });
     resetRecordSession();
   }
 });
-
-let lastHistorySignature = '';
-
-function syncScoreHistory(): void {
-  const history = engine.state.scoreHistory;
-  const sig =
-    history.length === 0
-      ? 'empty'
-      : `${history.length}:${history[0].scoreDelta}:${history[0].lines}:${history[0].multiplier}`;
-  if (sig === lastHistorySignature) return;
-  lastHistorySignature = sig;
-
-  if (history.length === 0) {
-    scoreHistoryEl.innerHTML = '<li class="muted">No completed lines</li>';
-    return;
-  }
-
-  scoreHistoryEl.innerHTML = history
-    .map((entry) => {
-      const label = entry.lines === 1 ? '1 line' : `${entry.lines} lines`;
-      const multBadge =
-        entry.multiplier > 1
-          ? `<span class="history-mult">×${entry.multiplier}</span>`
-          : '';
-      return `<li><span>${label}</span><span class="history-points">+${entry.scoreDelta}${multBadge}</span></li>`;
-    })
-    .join('');
-}
 
 function syncHud(): void {
   const s = engine.state;
@@ -265,40 +270,31 @@ function syncHud(): void {
   }
   linesEl.textContent = String(s.lines);
   levelEl.textContent = String(s.level);
-  comboLabelEl.textContent = `COMBO ${s.combo}`;
+  comboValueEl.textContent = String(s.combo);
   comboLabelEl.classList.toggle('active', s.combo > 0);
+  comboValueEl.classList.toggle('active', s.combo > 0);
 
   const mult = engine.getScoreMultiplier();
   multiplierValueEl.textContent = `×${mult}`;
   multiplierCardEl.classList.toggle('active', mult > 1);
   boardWrapEl.classList.toggle('multiplier-active', mult >= 2);
   if (mult > 1) {
-    const secs = (s.multiplierTimerMs / 1000).toFixed(1);
     multiplierBarEl.style.width = `${Math.min(100, (s.multiplierTimerMs / 20000) * 100)}%`;
-    multiplierSubEl.textContent = `Active streak · ${secs}s`;
   } else {
     multiplierBarEl.style.width = '0%';
-    multiplierSubEl.textContent = '3-4 lines o +1 roulette to ×2';
   }
-
-  syncScoreHistory();
 
   // Sincronización de la ruleta de mecánicas
   const r = s.roulette;
   rouletteBoxEl.classList.remove('spinning', 'ready');
-  rouletteBoxEl.classList.toggle('hidden', !r.spinning);
-  rouletteMeterEl.classList.toggle('hidden', !r.spinning);
 
   if (r.queuedSpins > 0) {
-    rouletteQueueEl.textContent = `+${r.queuedSpins} in a row`;
-    rouletteQueueEl.classList.remove('hidden');
+    rouletteTitleEl.textContent = `QUEUE +${r.queuedSpins}`;
   } else {
-    rouletteQueueEl.classList.add('hidden');
+    rouletteTitleEl.textContent = 'ROULETTE';
   }
 
   if (r.spinning) {
-    rouletteBoxEl.classList.remove('hidden');
-    rouletteMeterEl.classList.remove('hidden');
     rouletteBoxEl.classList.add('spinning');
     const currentSpinMeta = ROULETTE_CATALOG[r.displayedIndex];
     rouletteIconEl.textContent = currentSpinMeta.icon;
@@ -308,42 +304,64 @@ function syncHud(): void {
       ((r.durationMs - r.remainingMs) / Math.max(1, r.durationMs)) * 100;
     rouletteBarEl.style.width = `${Math.min(100, Math.max(0, progress))}%`;
   } else {
-    rouletteBoxEl.classList.add('hidden');
-    rouletteMeterEl.classList.add('hidden');
     rouletteIconEl.textContent = '';
     rouletteBarEl.style.width = '0%';
   }
 
-  if (!gameStarted) {
+  if (infoActive) {
     overlayEl.classList.remove('hidden');
-    overlayEl.classList.remove('gameover-view', 'pause-view');
+    overlayEl.classList.remove('start-view', 'pause-view', 'gameover-view');
+    overlayEl.classList.add('info-view');
+    startLogoEl.hidden = true;
+    overlayTitleEl.hidden = false;
+    overlayTitleEl.textContent = 'INFO';
+    overlayDescriptionEl.textContent = '';
+    overlaySubEl.textContent = '';
+    overlayAuthorEl.textContent = '';
+    restartBtn.textContent = 'Close Info (I)';
+    infoPanelEl.hidden = false;
+  } else if (!gameStarted) {
+    overlayEl.classList.remove('hidden');
+    overlayEl.classList.remove('gameover-view', 'pause-view', 'info-view');
     overlayEl.classList.add('start-view');
-    overlayTitleEl.textContent = productName;
+    startLogoEl.hidden = false;
+    overlayTitleEl.hidden = true;
     overlayDescriptionEl.textContent = productMetadata.description;
     overlaySubEl.textContent = `Version ${productMetadata.version}`;
     overlayAuthorEl.textContent = productMetadata.author;
     restartBtn.textContent = 'Start Game (R)';
+    infoPanelEl.hidden = true;
   } else if (s.status === 'paused') {
     overlayEl.classList.remove('hidden');
-    overlayEl.classList.remove('start-view', 'gameover-view');
+    overlayEl.classList.remove('start-view', 'gameover-view', 'info-view');
     overlayEl.classList.add('pause-view');
+    startLogoEl.hidden = true;
+    overlayTitleEl.hidden = false;
     overlayTitleEl.textContent = 'PAUSE';
     overlayDescriptionEl.textContent = '';
     overlaySubEl.textContent = 'Press P to continue';
     overlayAuthorEl.textContent = '';
     restartBtn.textContent = 'New Game (R)';
+    infoPanelEl.hidden = true;
   } else if (s.status === 'gameover') {
     overlayEl.classList.remove('hidden');
-    overlayEl.classList.remove('start-view', 'pause-view');
+    overlayEl.classList.remove('start-view', 'pause-view', 'info-view');
     overlayEl.classList.add('gameover-view');
+    startLogoEl.hidden = true;
+    overlayTitleEl.hidden = false;
     overlayTitleEl.textContent = 'GAME OVER';
     overlayDescriptionEl.textContent = '';
     overlaySubEl.textContent = `Final Score: ${s.score}`;
     overlayAuthorEl.textContent = '';
     restartBtn.textContent = 'New Game (R)';
+    infoPanelEl.hidden = true;
   } else {
     overlayEl.classList.add('hidden');
     overlayEl.classList.remove('start-view', 'gameover-view', 'pause-view');
+    overlayEl.classList.remove('info-view');
+    startLogoEl.hidden = true;
+    overlayTitleEl.hidden = false;
+    infoPanelEl.hidden = true;
   }
 }
 

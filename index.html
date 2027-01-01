@@ -16,7 +16,12 @@
     <main class="layout">
       <section class="side-panel score-panel">
         <div class="card program-card">
-          <strong id="program-name" class="program-name"></strong>
+          <img
+            id="program-logo"
+            class="program-logo"
+            src="/mutantris-logo.png"
+            alt="Mutantris"
+          />
           <span id="program-author" class="program-author"></span>
           <span id="program-version" class="program-version"></span>
         </div>
@@ -30,28 +35,38 @@
         </div>
 
         <div id="multiplier-card" class="card multiplier-card">
-          <div class="multiplier-row">
-            <span id="combo-label" class="combo-label">COMBO 0</span>
-            <div class="multiplier-readout">
-              <strong id="multiplier-value" class="multiplier-value">×1</strong>
+          <div class="multiplier-layout">
+            <div class="multiplier-left">
+              <h2 id="multiplier-title">MULTIPLIER</h2>
+              <div class="combo-row">
+                <span id="combo-label" class="combo-label">COMBO</span>
+                <strong id="combo-value" class="combo-value">0</strong>
+              </div>
+              <div class="multi-row">
+                <span>MULTI</span>
+                <strong id="multiplier-value" class="multiplier-value">×1</strong>
+              </div>
+              <div class="meter-bg small-meter">
+                <div id="multiplier-bar" class="meter-fill multiplier-fill"></div>
+              </div>
             </div>
-          </div>
-          <div class="meter-bg small-meter">
-            <div id="multiplier-bar" class="meter-fill multiplier-fill"></div>
-          </div>
-          <span id="multiplier-sub" class="muted">Chain together modified pieces</span>
+            <div class="inline-roulette">
+              <h2 id="roulette-title">ROULETTE</h2>
+              <div id="roulette-box" class="roulette-box">
+                <span id="roulette-icon" class="roulette-icon"></span>
+              </div>
+              <div id="roulette-meter" class="meter-bg small-meter">
+                <div id="roulette-bar" class="meter-fill roulette-fill"></div>
+              </div>
+            </div>
         </div>
-
-        <div class="card history-card">
-          <h2>LINE HISTORY</h2>
-          <ul id="score-history" class="score-history">
-            <li class="muted">No completed lines</li>
-          </ul>
         </div>
 
         <div class="touch-controls" aria-label="Controles táctiles">
-          <button type="button" data-action="pause" aria-label="Pausar">Pause</button>
-          <button type="button" data-action="mute" aria-label="Silenciar">Mute</button>
+          <button type="button" data-action="info" aria-label="Información">Info (i)</button>
+          <button type="button" data-action="pause" aria-label="Pausar">Pause (p)</button>
+          <button type="button" data-action="reset" aria-label="Reiniciar">Reset (r)</button>
+          <button type="button" data-action="mute" aria-label="Silenciar">Mute (m)</button>
         </div>
       </section>
 
@@ -62,9 +77,42 @@
             Congratulations! A new record
           </div>
           <div id="overlay" class="overlay">
+            <img
+              id="start-logo"
+              class="start-logo"
+              src="/mutantris-logo.png"
+              alt="Mutantris"
+            />
             <h1 id="overlay-title"></h1>
             <p id="overlay-description"></p>
             <p id="overlay-author"></p>
+            <div id="info-panel" class="info-panel" hidden>
+              <h2>CONTROLS</h2>
+              <ul>
+                <li><strong>← → / A D</strong> Move</li>
+                <li><strong>↑ / X</strong> Rotate clockwise</li>
+                <li><strong>Z</strong> Rotate counterclockwise</li>
+                <li><strong>↓ / S</strong> Soft drop</li>
+                <li><strong>Space</strong> Hard drop</li>
+                <li><strong>P</strong> Pause</li>
+                <li><strong>R</strong> Reset</li>
+                <li><strong>M</strong> Mute</li>
+                <li><strong>I</strong> Info</li>
+              </ul>
+              <h2>SPECIALS</h2>
+              <ul class="info-specials">
+                <li class="mechanic-time"><span class="info-ico">⏱</span> <strong>Time-based mutant:</strong> Changes every second</li>
+                <li class="mechanic-movement"><span class="info-ico">⇄</span> <strong>Movement-based mutant:</strong> Changes at move/rotate</li>
+                <li class="mechanic-multi"><span class="info-ico">×2</span> <strong>Multi-piece ×2:</strong> 2 synchronized pieces</li>
+                <li class="mechanic-fall"><span class="info-ico">VV</span> <strong>Fall ×2:</strong> Double speed</li>
+                <li class="mechanic-detachment"><span class="info-ico">¤</span> <strong>Detachment:</strong> Blocks detach and fall independently</li>
+              </ul>
+              <h2>MULTIPLIER</h2>
+              <p>Clear 3-4 lines at once to activate ×2. Queueing another roulette while one is spinning also activates ×2.</p>
+              <p>While the 20-second timer is active, every completed line increases the multiplier. 3-4 lines reset the timer to 20 seconds.</p>
+              <h2>COMBO</h2>
+              <p>Each consecutive piece that clears lines increases the combo. A piece that clears no lines resets the combo to 0.</p>
+            </div>
             <p id="overlay-sub"></p>
             <button id="restart-btn" type="button">Start Game (R)</button>
           </div>
@@ -86,15 +134,7 @@
           <canvas id="next-canvas" width="120" height="270"></canvas>
         </div>
 
-        <div class="card roulette-card">
-          <h2>SPECIALS ROULETTE<span id="roulette-queue" class="key hidden">+0</span></h2>
-          <div id="roulette-box" class="roulette-box hidden">
-            <span id="roulette-icon" class="roulette-icon"></span>
-          </div>
-          <div id="roulette-meter" class="meter-bg small-meter hidden">
-            <div id="roulette-bar" class="meter-fill roulette-fill"></div>
-          </div>
-        </div>
+
 
         <div class="card legend">
           <h2>SPECIALS</h2>
