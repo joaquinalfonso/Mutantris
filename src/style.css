@@ -278,15 +278,10 @@ body {
   background: #3c2a85;
 }
 
-.touch-controls [data-action='left'] {
-  font-size: 20px;
-}
 
-.touch-controls [data-action='rotate'] {
-  grid-column: span 2;
-  font-size: 20px;
-}
-
+.touch-controls [data-action='rotate'],
+.touch-controls [data-action='rotatecounterclockwise'],
+.touch-controls [data-action='left'],
 .touch-controls [data-action='right'] {
   font-size: 20px;
 }

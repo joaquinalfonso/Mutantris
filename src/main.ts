@@ -226,6 +226,8 @@ touchControls.forEach((button) => {
     button.addEventListener('click', () => {
       if (action === 'rotate') {
         dispatchGameCommand({ type: 'ROTATE', dir: 1 });
+      } else if (action === 'rotatecounterclockwise') {
+        dispatchGameCommand({ type: 'ROTATE', dir: -1 });
       } else if (action === 'hard-drop') {
         dispatchGameCommand({ type: 'HARD_DROP' });
       } else if (action === 'pause') {
@@ -291,7 +293,7 @@ function syncHud(): void {
   if (r.queuedSpins > 0) {
     rouletteTitleEl.textContent = `QUEUE +${r.queuedSpins}`;
   } else {
-    rouletteTitleEl.textContent = 'ROULETTE';
+    rouletteTitleEl.textContent = 'MUTATION';
   }
 
   if (r.spinning) {
